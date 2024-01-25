@@ -60,3 +60,7 @@ void Camera::Configure() {
         V4lConfig(path, p, config::values[config_base_][p].as<int>());
     }
 }
+
+bool Camera::Read(cv::OutputArray &frame) {
+    return this->capture_.read(frame);
+}
