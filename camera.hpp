@@ -13,7 +13,7 @@ class Camera {
 
     void Configure();
 
-    bool Read(cv::OutputArray &frame) { return capture_.read(frame); }
+    bool Read(cv::OutputArray &frame);
 
   private:
     char id_;
