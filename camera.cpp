@@ -28,7 +28,8 @@ bool Camera::Open() {
 
     // video codec setting needed to get 1080p 30fps
     capture_.set(
-        cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G'));
+        cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G')
+    );
 
     int width = config::values["width"].as<int>();
     int height = config::values["height"].as<int>();
