@@ -1,6 +1,5 @@
 import cv2
 import subprocess
-from typing import List
 
 class Camera:
     def __init__(self, camera_id):
@@ -21,7 +20,7 @@ class Camera:
         Returns:
         - bool: True se a câmera foi aberta com sucesso, False caso contrário.
         """
-        path = config.values[self.config_base]["path"]
+        path = config.get_value("path", self.id)
         self.capture.open(path, cv2.CAP_V4L2)
 
         if not self.capture.isOpened():
@@ -31,8 +30,8 @@ class Camera:
         # Video codec setting needed to get 1080p 30fps
         self.capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
 
-        width = config.values["width"]
-        height = config.values["height"]
+        width = config.get_value("width", self.id)
+        height = config.get_value("height", self.id)
         self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
         self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
 
@@ -58,7 +57,8 @@ class Camera:
         self.v4l_config("white_balance_temperature_auto", 0)
 
         for p in params:
-            self.v4l_config(p, config.values[self.config_base][p])
+            value = config.get_value(p, self.id)
+            self.v4l_config(p, value)
 
     def read(self):
         """
@@ -78,7 +78,7 @@ class Camera:
         - property (str): Nome da propriedade.
         - value: Valor da propriedade.
         """
-        path = config.values[self.config_base]["path"]
+        path = config.get_value("path", self.id)
         command = f"v4l2-ctl -d {path} -c {property}={value}"
         subprocess.run(command, shell=True)
 
@@ -88,36 +88,44 @@ class Config:
         """
         Classe para armazenar as configurações da câmera.
         """
-        # Assuming config_base_ is equivalent to "camera__"
         self.values = {
-            "camera_0_brightness": 50,
-            "camera_0_contrast": 50,
-            "camera_0_exposure_absolute": 100,
-            "camera_0_focus_absolute": 0,
-            "camera_0_white_balance_temperature": 4000,
-            "camera_0_gain": 0,
+            "path": "/dev/video0",  # Exemplo, substitua pelo caminho real da sua câmera
             "width": 640,
             "height": 480,
+            # Adicione outras configurações conforme necessário
         }
 
+    def get_value(self, key, camera_id):
+        """
+        Obtém o valor de uma configuração específica para uma determinada câmera.
 
-# Example usage
+        Parameters:
+        - key (str): Chave da configuração.
+        - camera_id (int): Identificador da câmera.
+
+        Returns:
+        - Valor da configuração.
+        """
+        return self.values.get(f"camera_{camera_id}_{key}", self.values.get(key))
+
+
+# Exemplo de uso
 if __name__ == "__main__":
     config = Config()
 
-    # Initialize and open camera
+    # Inicializa e abre a câmera
     camera = Camera(0)
     if camera.open():
-        # Configure camera settings
+        # Configura as configurações da câmera
         camera.configure()
 
-        # Read a frame
+        # Lê um frame
         ret, frame = camera.read()
         if ret:
             cv2.imshow("Frame", frame)
             cv2.waitKey(0)
             cv2.destroyAllWindows()
         else:
-            print("Error reading frame")
+            print("Erro ao ler o frame")
     else:
-        print("Error opening camera")
+        print("Erro ao abrir a câmera")
