@@ -39,7 +39,7 @@ bool Camera::Open() {
     return true;
 }
 
-void Camera::Configure() {
+void Camera::Configure(string path) {
     using cameras::V4lConfig;
 
     std::vector<string> params = {
@@ -50,8 +50,7 @@ void Camera::Configure() {
         "white_balance_temperature",
         "gain"
     };
-    string path = config::values[config_base_]["path"].as<string>();
-
+    
     // common settings
     V4lConfig(path, "exposure_auto_priority", 0);
     V4lConfig(path, "exposure_auto", 1); // manual mode
