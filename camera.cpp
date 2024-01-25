@@ -47,7 +47,8 @@ void Camera::Configure() {
         "exposure_absolute",
         "focus_absolute",
         "white_balance_temperature",
-        "gain"};
+        "gain"
+    };
     string path = config::values[config_base_]["path"].as<string>();
 
     // common settings
