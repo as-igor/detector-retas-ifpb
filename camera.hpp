@@ -21,17 +21,7 @@ class Camera {
     cv::VideoCapture capture_;
 };
 
-namespace cameras {
-
-extern Camera cam_a;
-extern Camera cam_b;
-extern Camera cam_c;
-
 void V4lConfig(std::string path, std::string property, int value);
-
-Camera &Get(char letter);
-
-} // namespace cameras
 
 #endif
     

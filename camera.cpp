@@ -6,25 +6,6 @@
 
 using std::string;
 
-namespace cameras {
-
-Camera cam_a('a');
-Camera cam_b('b');
-Camera cam_c('c');
-
-Camera &Get(char letter) {
-    switch (letter) {
-    case 'b':
-        return cameras::cam_b;
-    case 'c':
-        return cameras::cam_c;
-    default:
-        return cameras::cam_a;
-    }
-}
-
-} // namespace cameras
-
 void V4lConfig(string path, string property, int value) {
     string command = "v4l2-ctl -d ";
     command += path;
