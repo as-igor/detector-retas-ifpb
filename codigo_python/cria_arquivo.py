@@ -1,4 +1,6 @@
 import re
+import subprocess
+from params.paths import path_params
 
 def extrair_parametros(arquivo_entrada, arquivo_saida):
     parametros = {}
@@ -41,4 +43,10 @@ def extract_property_name(input_string):
         return None
 
 if __name__ == "__main__":
-    extrair_parametros("codigo_python/cmd.txt", "codigo_python/params/camera.py")
+    path = path_params['path']
+    command_output_file = 'cmd.txt'
+
+    command = f'v4l2-ctl -d {path} --list-ctrls > {command_output_file}'
+    subprocess.run(command, shell=True)
+    
+    extrair_parametros(f"codigo_python/{command_output_file}", "codigo_python/params/camera.py")
