@@ -24,6 +24,9 @@ class Camera:
 
     def read(self):
         return self.capture.read()
+    
+    def release(self):
+        return self.capture.release()
 
     def execute_camera_property_change(self, path, property, value):
         command = f"v4l2-ctl -d {path} -c {property}={value}"
