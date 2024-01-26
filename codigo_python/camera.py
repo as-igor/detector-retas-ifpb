@@ -1,55 +1,30 @@
-import cv2
 import subprocess
-from config import Config
+from capture import Capture
 
 class Camera:
-    def __init__(self, camera_id, config_instance):
-        self.id = camera_id
-        self.config_base = f"camera_{camera_id}_"
-        self.capture = cv2.VideoCapture()
+    def __init__(self, config_instance, capture_instance):
         self.config = config_instance
+        self.capture = capture_instance
 
     def open(self):
-        path = self.config.get_property_name("path", self.id)
-        self.capture.open(path, cv2.CAP_V4L2)
-
-        if not self.capture.isOpened():
-            print(f"ERROR! Unable to open camera {path}")
-            return False
-
-        self.capture.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-
-        width = self.config.get_property_name("width", self.id)
-        height = self.config.get_property_name("height", self.id)
-        self.capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
-        self.capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
-
-        return True
+        return self.capture.open()
 
     def configure(self):
-        params = [
-            "brightness",
-            "contrast",
-            "exposure_absolute",
-            "focus_absolute",
-            "white_balance_temperature",
-            "gain",
-        ]
+        self.execute_camera_property_change(self.config.path, "exposure_auto_priority", 0)
+        self.execute_camera_property_change(self.config.path, "exposure_auto", 1)
+        self.execute_camera_property_change(self.config.path, "focus_auto", 0)
+        self.execute_camera_property_change(self.config.path, "white_balance_temperature_auto", 0)
 
-        self.v4l_config("exposure_auto_priority", 0)
-        self.v4l_config("exposure_auto", 1)
-        self.v4l_config("focus_auto", 0)
-        self.v4l_config("white_balance_temperature_auto", 0)
-
-        for p in params:
-            value = self.config.get_property_name(p, self.id)
-            self.v4l_config(p, value)
+        to_ignore = ["path"]
+        for property, value in vars(self.config).items():
+            if property in to_ignore:
+                print(f"skipping {property}")
+                continue
+            self.execute_camera_property_change(self.config.path, property, value)
 
     def read(self):
-        ret, frame = self.capture.read()
-        return ret, frame
+        return self.capture.read()
 
-    def v4l_config(self, property, value):
-        path = self.config.get_property_name("path", self.id)
+    def execute_camera_property_change(self, path, property, value):
         command = f"v4l2-ctl -d {path} -c {property}={value}"
         subprocess.run(command, shell=True)
