@@ -1,12 +1,12 @@
 camera_params = {
-    "brightness": 0, # min=0 max=255 step=1 default=128 value=0
-    "contrast": 50, # min=0 max=255 step=1 default=128 value=50
-    "saturation": 50, # min=0 max=255 step=1 default=128 value=50
+    "brightness": 128, # min=0 max=255 step=1 default=128 value=128
+    "contrast": 128, # min=0 max=255 step=1 default=128 value=128
+    "saturation": 128, # min=0 max=255 step=1 default=128 value=128
     "white_balance_automatic": 1, # default=1 value=1
     "gain": 0, # min=0 max=255 step=1 default=0 value=0
-    "power_line_frequency": 1, # min=0 max=2 default=2 value=1 (50 Hz)
+    "power_line_frequency": 2, # min=0 max=2 default=2 value=2 (60 Hz)
     "white_balance_temperature": 4000, # min=2000 max=6500 step=1 default=4000 value=4000 flags=inactive
-    "sharpness": 2, # min=0 max=255 step=1 default=128 value=2
+    "sharpness": 128, # min=0 max=255 step=1 default=128 value=128
     "backlight_compensation": 0, # min=0 max=1 step=1 default=0 value=0
     "auto_exposure": 3, # min=0 max=3 default=3 value=3 (Aperture Priority Mode)
     "exposure_time_absolute": 250, # min=3 max=2047 step=1 default=250 value=250 flags=inactive
