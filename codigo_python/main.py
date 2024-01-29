@@ -28,7 +28,8 @@ if __name__ == "__main__":
             # Check for the 'q' key to exit the loop and close the window
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
-        camera.release()
-        cv2.destroyAllWindows()
     else:
         print("Error opening camera")
+    
+    camera.release()
+    cv2.destroyAllWindows()
