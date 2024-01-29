@@ -1,5 +1,4 @@
 import subprocess
-from capture import Capture
 
 class Camera:
     def __init__(self, config_instance, capture_instance):

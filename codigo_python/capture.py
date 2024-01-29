@@ -1,7 +1,5 @@
 import cv2
 
-import cv2
-
 class Capture(cv2.VideoCapture):
     def __init__(self, config_instance):
         super().__init__()
