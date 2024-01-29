@@ -13,7 +13,7 @@ class Camera:
         to_ignore = ["path"]
         for property, value in vars(self.config).items():
             if property in to_ignore:
-                print(f"skipping {property}")
+                print(f"skipping property {property}")
                 continue
             self.execute_camera_property_change(self.config.path, property, value)
 
