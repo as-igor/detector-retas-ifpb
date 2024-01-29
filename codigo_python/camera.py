@@ -23,6 +23,6 @@ class Camera:
         return self.capture.release()
 
     def execute_camera_property_change(self, path, property, value):
-        command = f"v4l2-ctl -d {path} -c {property}={value}"
+        command = f"sudo v4l2-ctl -d {path} -c {property}={value}"
         subprocess.run(command, shell=True)
         print(f'{property} setada para {value}')
