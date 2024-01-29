@@ -10,11 +10,6 @@ class Camera:
         return self.capture.open()
 
     def configure(self):
-        self.execute_camera_property_change(self.config.path, "exposure_auto_priority", 0)
-        self.execute_camera_property_change(self.config.path, "exposure_auto", 1)
-        self.execute_camera_property_change(self.config.path, "focus_auto", 0)
-        self.execute_camera_property_change(self.config.path, "white_balance_temperature_auto", 0)
-
         to_ignore = ["path"]
         for property, value in vars(self.config).items():
             if property in to_ignore:
