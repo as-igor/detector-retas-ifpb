@@ -12,7 +12,7 @@ class Camera:
         to_ignore = ["path"]
         for property, value in vars(self.config).items():
             if property in to_ignore:
-                print(f"skipping property \"{property}\"")
+                print(f"skipping property \"{property}\"\n")
                 continue
             # if 'automatic' in property:
             #     self.execute_camera_property_change(self.config.path, property, 0)
@@ -30,3 +30,4 @@ class Camera:
         command = f"sudo v4l2-ctl -d {path} -c {property}={value}"
         subprocess.run(command, shell=True)
         print(f'"{property}" set to {value}\n')
+        vars(self.config)[property] = value
