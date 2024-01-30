@@ -19,8 +19,8 @@ camera_params = {
 }
 
 # Manuais:
-"auto_exposure": 1,
-"focus_automatic_continuous": 0,
-"white_balance_automatic": 0,
-"exposure_dynamic_framerate": 0
+# "auto_exposure": 1,
+# "focus_automatic_continuous": 0,
+# "white_balance_automatic": 0,
+# "exposure_dynamic_framerate": 0
 
