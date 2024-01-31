@@ -30,4 +30,10 @@ class Camera:
         command = f"sudo v4l2-ctl -d {path} -c {property}={value}"
         subprocess.run(command, shell=True)
         print(f'"{property}" set to {value}\n')
-        vars(self.config)[property] = value
+        self.update_param_value(property, value)
+
+    def update_param_value(self, param, value):
+        vars(self.config)[param] = value
+    
+    def get_param_value(self, param):
+        return vars(self.config)[param]
