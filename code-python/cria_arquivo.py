@@ -45,7 +45,6 @@ def extract_property_name(input_string):
         return None
     
 
-
 if __name__ == "__main__":
     path = paths.path_params['path']
     command_output_file = 'codigo_python/cmd.txt'
@@ -54,10 +53,10 @@ if __name__ == "__main__":
     list_controls = f'v4l2-ctl -d {path} --list-ctrls'
     initial_comment = f'# Output for command -> {list_controls} <- generated at {date}\n'
 
-    instructions = f'printf "%s" "{initial_comment}" > {command_output_file}'
-    subprocess.run(instructions, shell=True)
+    instruction = f'printf "%s" "{initial_comment}" > {command_output_file}'
+    subprocess.run(instruction, shell=True)
 
-    instructions = f'{list_controls} >> {command_output_file}'
-    subprocess.run(instructions, shell=True)
+    instruction = f'{list_controls} >> {command_output_file}'
+    subprocess.run(instruction, shell=True)
     
     extrair_parametros(command_output_file, "codigo_python/params/camera.py")
