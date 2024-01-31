@@ -25,7 +25,7 @@ param_idx = 0
 def adjust_param(camera):
     while not exit_flag[param_idx]:
         prop_name = PARAMS[param_idx]
-        camera.execute_camera_property_change(camera.config.path, prop_name, vars(camera.config)[prop_name] + 5)
+        camera.execute_camera_property_change(camera.config.path, prop_name, camera.get_param_value(prop_name) + 5)
         #executar algoritmo aqui
         time.sleep(.5)
 
