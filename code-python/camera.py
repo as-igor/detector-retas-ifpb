@@ -18,7 +18,7 @@ class Camera:
             #     self.execute_camera_property_change(self.config.path, property, 0)
             #     continue
             
-            self.execute_camera_property_change(self.config.path, property, value)
+            self.execute_camera_property_change(property, value)
 
     def read(self):
         return self.capture.read()
@@ -26,8 +26,8 @@ class Camera:
     def release(self):
         return self.capture.release()
 
-    def execute_camera_property_change(self, path, property, value):
-        command = f"sudo v4l2-ctl -d {path} -c {property}={value}"
+    def execute_camera_property_change(self, property, value):
+        command = f"sudo v4l2-ctl -d {self.config.path} -c {property}={value}"
         subprocess.run(command, shell=True)
         print(f'"{property}" set to {value}\n')
         self.update_param_value(property, value)
