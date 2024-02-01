@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Settings</title>
+</head>
+<body>
+    <h2>Camera Settings</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Parameter</th>
+                <th>Value</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for param, value in camera_params.items() %}
+                <tr>
+                    <td>{{ param }}</td>
+                    <td><input type="text" id="{{ param }}" value="{{ value }}"></td>
+                    <td><button onclick="applyChanges('{{ param }}')">Apply</button></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script src="{{ url_for('static', filename='js/function.js') }}"></script>
+</body>
+</html>

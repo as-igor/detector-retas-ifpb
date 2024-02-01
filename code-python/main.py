@@ -7,7 +7,7 @@ from capture import Capture
 from params.camera import camera_params
 from params.paths import path_params
 from params.video import video_params
-
+from server import MyServer
 
 PARAMS = [
     'focus_absolute',
@@ -20,19 +20,13 @@ PARAMS = [
     'contrast'
     'brightness'
 ]
-param_idx = 0
 
-def adjust_param(camera):
-    while not exit_flag[param_idx]:
-        prop_name = PARAMS[param_idx]
-        camera.execute_camera_property_change(camera.config.path, prop_name, camera.get_param_value(prop_name) + 5)
-        #executar algoritmo aqui
-        time.sleep(.5)
-
+def run_server(camera):
+    server = MyServer(camera)
+    server.run()
 
 if __name__ == "__main__":
 
-    exit_flag = [False] * len(PARAMS)
                  
     capture_config = Config([video_params, path_params]) # instancia as configurações de captura de video
     camera_config = Config([camera_params, path_params]) # instancia as configurações da câmera
@@ -46,10 +40,11 @@ if __name__ == "__main__":
         cv2.namedWindow("Camera Feed", cv2.WINDOW_NORMAL)
 
         # Start a separate thread to adjust param continuously
-        param_thread = threading.Thread(target=adjust_param, args=(camera,))
+        param_thread = threading.Thread(target=run_server, args=(camera,))
         param_thread.start()
 
         while True:
+            camera.check_update_set()
             ret, frame = camera.read()
             # Check if the frame was successfully read
             if not ret:
@@ -58,11 +53,7 @@ if __name__ == "__main__":
             cv2.imshow("Camera Feed", frame)
             # Check for the 'q' key to exit the loop and close the window
             if cv2.waitKey(1) & 0xFF == ord('q'):
-                exit_flag[param_idx] = True  # Set the exit flag to stop the param adjustment thread
                 break
-            if cv2.waitKey(1) & 0xFF == ord('s'):
-                exit_flag[param_idx] = True  # Set the exit flag to stop the param adjustment thread
-                param_idx += 1
     else:
         print("Error opening camera")
     
