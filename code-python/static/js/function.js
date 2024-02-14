@@ -32,9 +32,10 @@ function applyChanges(param) {
     })
     .then(response => response.json())
     .then(data => {
-        console.log('Atualização bem-sucedida:', data);
+        showSuccessNotification("Tudo certo!", data.message);
     })
     .catch(error => {
         console.error('Erro ao atualizar:', error);
+        showErrorNotification('Erro ao aplicar mudanças', 'Ocorreu algum erro. Tente novamente.');
     });
 }
