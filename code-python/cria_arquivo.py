@@ -14,7 +14,7 @@ def extrair_parametros(arquivo_entrada, arquivo_saida):
         if ':' not in linha or '->' in linha:
             continue
         parametro, comentario = linha.split(':', 1)
-        chave = extract_property_name(parametro)
+        chave = extract_param_name(parametro)
         valor = extract_actual_value(comentario, 'value') 
         chave.strip().lower().replace(' ', '_')
         parametros[chave] = {'valor': valor, 'comentario': comentario}
@@ -35,7 +35,7 @@ def extract_actual_value(input_string, name):
     else:
         return None
 
-def extract_property_name(input_string):
+def extract_param_name(input_string):
     # Use a regular expression to find the first name before the first number
     match = re.search(r'([^\d]+)\s*\d', input_string)
 

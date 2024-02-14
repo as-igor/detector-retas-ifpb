@@ -16,15 +16,15 @@ class Camera:
 
     def configure(self):
         to_ignore = ["path"]
-        for property, value in vars(self.config).items():
-            if property in to_ignore:
-                print(f"skipping property \"{property}\"\n")
+        for param, value in vars(self.config).items():
+            if param in to_ignore:
+                print(f"skipping param \"{param}\"\n")
                 continue
-            # if 'automatic' in property:
-            #     self.execute_camera_property_change(self.config.path, property, 0)
+            # if 'automatic' in param:
+            #     self.execute_camera_param_change(self.config.path, param, 0)
             #     continue
             
-            self.execute_camera_property_change(property, value)
+            self.execute_camera_param_change(param, value)
 
     def read(self):
         return self.capture.read()
@@ -32,11 +32,11 @@ class Camera:
     def release(self):
         return self.capture.release()
 
-    def execute_camera_property_change(self, property, value):
-        command = f"sudo v4l2-ctl -d {self.config.path} -c {property}={value}"
+    def execute_camera_param_change(self, param, value):
+        command = f"sudo v4l2-ctl -d {self.config.path} -c {param}={value}"
         subprocess.run(command, shell=True)
-        print(f'"{property}" set to {value}\n')
-        self.update_param_value(property, value)
+        print(f'"{param}" set to {value}\n')
+        self.update_param_value(param, value)
 
     def update_param_value(self, param, value):
         vars(self.config)[param] = value
@@ -46,5 +46,5 @@ class Camera:
 
     def check_update_set(self):
         if self.update_set['flag']:
-            self.execute_camera_property_change(self.update_set['parameter'], self.update_set['value'])
+            self.execute_camera_param_change(self.update_set['parameter'], self.update_set['value'])
             self.update_set['flag'] = False

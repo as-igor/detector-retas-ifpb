@@ -18,12 +18,7 @@ class MyServer:
                 data = request.get_json()  # Assuming JSON data, adjust as needed
                 logging.info(f"RECEBIDO POST:\n {data}")
                 # Process the data as needed and return a response
-                self.camera.update_set = {
-                    'flag': True,
-                    'parameter': data['parameter'],
-                    'value': data['value'],
-                }
-                response_message = {'message':f'POST request to /change/{param}. Sucesso'}
+                response_message = {'message':f'"{param}" alterado para {data["value"]}'}
                 response = make_response(jsonify(response_message), 200)
                 return response
 
