@@ -68,3 +68,10 @@ th:nth-child(3),
 td:nth-child(3) {
     width: 10%;
 }
+
+.json-link {
+    position: absolute;
+    top: 1rem;
+    right: 5rem;
+    padding: 2rem; /* Optional: add some padding for better visibility */
+}
