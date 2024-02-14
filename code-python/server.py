@@ -21,6 +21,16 @@ class MyServer:
                 response_message = {'message':f'"{param}" alterado para {data["value"]}'}
                 response = make_response(jsonify(response_message), 200)
                 return response
+        
+        @self.app.route('/params', methods=['GET'])
+        def get_params():
+            if request.method == 'GET':
+                json = vars(camera.config)
+                response = make_response(json, 200)
+                return response
+            else:
+                message = {'message': f'Requisição inválida. Método Não Permitido. O método solicitado não é suportado.'}
+                return make_response(jsonify(message), 405)
 
 
     def run(self):
