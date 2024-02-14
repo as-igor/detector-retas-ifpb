@@ -1,3 +1,18 @@
+document.addEventListener('DOMContentLoaded', function() {
+    var valueInput = document.querySelectorAll('input[type="text"]');
+
+    valueInput.forEach(function(input) {
+        input.addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                // Get the parameter name
+                var paramName = this.getAttribute('id');
+                
+                // Trigger the applyChanges function from function.js
+                applyChanges(paramName);
+            }
+        });
+    });
+});
 
 function applyChanges(param) {
     const value = document.getElementById(param).value;
