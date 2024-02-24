@@ -1,7 +1,7 @@
 import subprocess
 
 class Camera:
-    def __init__(self, config_instance, capture_instance):
+    def __init__(self, config_instance, capture_instance, server, algoritmo = None):
         self.config = config_instance
         self.capture = capture_instance
         self.has_update = False
@@ -9,6 +9,8 @@ class Camera:
             'parameter': None,
             'value': None
         }
+        self.server = server
+        self.algoritmo = algoritmo
         
     # Camera capture video methods
     def open(self):
