@@ -55,7 +55,4 @@ class Camera:
     def check_update_set(self):
         return self.has_update
 
-    def execute_update_from_set(self):
-        param, value = self.update_set['parameter'], self.update_set['value']
-        self.change_param(param, value)
-        self.has_update = True
+        param, value = self.update_info['parameter'], self.update_info['value']
