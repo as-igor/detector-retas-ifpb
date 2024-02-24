@@ -4,9 +4,10 @@ import logging
 logging.basicConfig(filename='code-python/log/app.log', level=logging.DEBUG)
 
 class Server:
-    def __init__(self, camera):
+    def __init__(self, camera, algoritmo):
         self.app = Flask(__name__)
         self.camera = camera
+        self.algoritmo = algoritmo
 
         @self.app.route('/')
         def index():
