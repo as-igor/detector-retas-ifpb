@@ -37,7 +37,7 @@ if __name__ == "__main__":
     # usa os metodos da camera para capturar imagem
     if camera.open():
         camera.configure()
-        cv2.namedWindow("Camera Feed", cv2.WINDOW_NORMAL)
+        cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
 
         # Start a separate thread to adjust param continuously
         param_thread = threading.Thread(target=run_server, args=(camera,))
@@ -51,7 +51,7 @@ if __name__ == "__main__":
             if not ret:
                 print("Error: Could not read frame.")
                 break
-            cv2.imshow("Camera Feed", frame)
+            cv2.imshow("Camera", frame)
             # Check for the 'q' key to exit the loop and close the window
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
