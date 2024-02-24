@@ -52,7 +52,11 @@ class Camera:
     def update_param_value(self, param, value):
         vars(self.config)[param] = value
     
-    def check_update_set(self):
+    def check_update(self):
         return self.has_update
 
+    def execute_update(self):
         param, value = self.update_info['parameter'], self.update_info['value']
+        sucesso = self.change_param(param, value)
+        self.has_update = False
+        return sucesso

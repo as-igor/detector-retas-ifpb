@@ -43,8 +43,12 @@ if __name__ == "__main__":
         param_thread.start()
 
         while True:
-            if camera.check_update_set():
-                camera.execute_update_from_set()
+            if camera.check_update():
+                sucesso = camera.execute_update()
+                if sucesso:
+                    print("Update foi executado com sucesso!")
+                else:
+                    print("Ocorreu um erro no update, por favor verificar")
             ret, frame = camera.read()
             # Check if the frame was successfully read
             if not ret:
