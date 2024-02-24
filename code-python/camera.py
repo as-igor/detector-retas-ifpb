@@ -10,7 +10,7 @@ class Camera:
             'value': None
         }
         
-
+    # Camera capture video methods
     def open(self):
         return self.capture.open()
 
@@ -20,8 +20,7 @@ class Camera:
             if param in to_ignore:
                 print(f"skipping param \"{param}\"\n")
                 continue
-            
-            self.execute_camera_param_change(param, value)
+            self.change_param(param, value)
 
     def read(self):
         return self.capture.read()
@@ -29,20 +28,34 @@ class Camera:
     def release(self):
         return self.capture.release()
 
-    def execute_camera_param_change(self, param, value):
-        command = f"sudo v4l2-ctl -d {self.config.path} -c {param}={value}"
-        subprocess.run(command, shell=True)
+    # Camera update settings methods
+    def get_param_value(self, param):
+        return vars(self.config)[param]
+    
+    def change_param(self, param, value):
+        try:
+            self.run_change_shell_process(param, value)
+        except Exception as e:
+            print(f"Error setting \"{param}\" to {value}\nErro: {e}")
+            return False
         print(f'"{param}" set to {value}\n')
         self.update_param_value(param, value)
+        return True
+
+    def run_change_shell_process(self, param, value):
+        command = f"sudo v4l2-ctl -d {self.config.path} -c {param}={value}"
+        try:
+            subprocess.run(command, shell=True)
+        except Exception as e:
+            raise e
 
     def update_param_value(self, param, value):
         vars(self.config)[param] = value
     
-    def get_param_value(self, param):
-        return vars(self.config)[param]
-
     def check_update_set(self):
         return self.has_update
 
     def execute_update_from_set(self):
+        param, value = self.update_set['parameter'], self.update_set['value']
+        self.change_param(param, value)
         self.has_update = True
