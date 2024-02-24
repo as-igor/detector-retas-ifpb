@@ -46,7 +46,7 @@ if __name__ == "__main__":
             if camera.check_update():
                 sucesso = camera.execute_update()
                 if sucesso:
-                    print("Update foi executado com sucesso!")
+                    print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
                 else:
                     print("Ocorreu um erro no update, por favor verificar")
             ret, frame = camera.read()

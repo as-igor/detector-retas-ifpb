@@ -40,7 +40,7 @@ class Camera:
             return False
         print(f'"{param}" set to {value}\n')
         self.update_param_value(param, value)
-        return True
+        return param
 
     def run_change_shell_process(self, param, value):
         command = f"sudo v4l2-ctl -d {self.config.path} -c {param}={value}"
