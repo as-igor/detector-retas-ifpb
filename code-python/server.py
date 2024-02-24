@@ -35,7 +35,6 @@ class Server:
                 message = {'message': f'Requisição inválida. Método Não Permitido. O método solicitado não é suportado.'}
                 return make_response(jsonify(message), 405)
 
-
     def run(self):
         self.app.run(debug=True, use_reloader=False)
 
