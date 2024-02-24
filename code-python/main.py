@@ -44,7 +44,8 @@ if __name__ == "__main__":
         param_thread.start()
 
         while True:
-            camera.check_update_set()
+            if camera.check_update_set():
+                camera.execute_update_from_set()
             ret, frame = camera.read()
             # Check if the frame was successfully read
             if not ret:

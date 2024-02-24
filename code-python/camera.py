@@ -20,9 +20,6 @@ class Camera:
             if param in to_ignore:
                 print(f"skipping param \"{param}\"\n")
                 continue
-            # if 'automatic' in param:
-            #     self.execute_camera_param_change(self.config.path, param, 0)
-            #     continue
             
             self.execute_camera_param_change(param, value)
 
@@ -45,6 +42,8 @@ class Camera:
         return vars(self.config)[param]
 
     def check_update_set(self):
-        if self.update_set['flag']:
-            self.execute_camera_param_change(self.update_set['parameter'], self.update_set['value'])
-            self.update_set['flag'] = False
+        return self.update_set['flag']
+
+    def execute_update_from_set(self):
+        self.execute_camera_param_change(self.update_set['parameter'], self.update_set['value'])
+        self.update_set['flag'] = False
