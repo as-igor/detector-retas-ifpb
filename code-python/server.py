@@ -3,7 +3,7 @@ import logging
 
 logging.basicConfig(filename='code-python/log/app.log', level=logging.DEBUG)
 
-class MyServer:
+class Server:
     def __init__(self, camera):
         self.app = Flask(__name__)
         self.camera = camera
@@ -40,5 +40,5 @@ class MyServer:
         self.app.run(debug=True, use_reloader=False)
 
 if __name__ == '__main__':
-    server = MyServer()
+    server = Server()
     server.run()
