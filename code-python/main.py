@@ -7,7 +7,7 @@ from capture import Capture
 from params.camera import camera_params
 from params.paths import path_params
 from params.video import video_params
-from server import MyServer
+from server import Server
 
 PARAMS = [
     'focus_absolute',
@@ -21,13 +21,12 @@ PARAMS = [
     'brightness'
 ]
 
-def run_server(camera):
-    server = MyServer(camera)
+def instantiate_and_run_server(camera):
+    server = Server(camera)
     server.run()
 
 if __name__ == "__main__":
 
-                 
     capture_config = Config([video_params, path_params]) # instancia as configurações de captura de video
     camera_config = Config([camera_params, path_params]) # instancia as configurações da câmera
     
@@ -40,7 +39,7 @@ if __name__ == "__main__":
         cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
 
         # Start a separate thread to adjust param continuously
-        param_thread = threading.Thread(target=run_server, args=(camera,))
+        param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera,))
         param_thread.start()
 
         while True:
