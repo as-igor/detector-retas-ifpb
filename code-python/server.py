@@ -21,7 +21,7 @@ class Server:
                 self.camera.has_update = True
                 self.camera.update_info['parameter'] = data['parameter']
                 self.camera.update_info['value'] = int(data['value'])
-                response_message = {'message': f"\"{param}\" alterado para {data['value']}"}
+                response_message = {'message': f"Pedido update [\"{param}\" -> {data['value']}]"}
                 response = make_response(jsonify(response_message), 200)
                 return response
         
