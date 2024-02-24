@@ -4,8 +4,8 @@ class Camera:
     def __init__(self, config_instance, capture_instance):
         self.config = config_instance
         self.capture = capture_instance
-        self.update_set = {
-            'flag': False,
+        self.has_update = False
+        self.update_info = {
             'parameter': None,
             'value': None
         }
@@ -42,8 +42,7 @@ class Camera:
         return vars(self.config)[param]
 
     def check_update_set(self):
-        return self.update_set['flag']
+        return self.has_update
 
     def execute_update_from_set(self):
-        self.execute_camera_param_change(self.update_set['parameter'], self.update_set['value'])
-        self.update_set['flag'] = False
+        self.has_update = True
