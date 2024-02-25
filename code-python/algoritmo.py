@@ -2,17 +2,17 @@ class Algoritmo:
     def __init__(self):
         self.ultimo_resultado = -2
 
-    def run(self, tipo : int):
+    def run(self, tipo : int, frame):
         if tipo == 0:
             try:
-                resultado = self.execute(self.algoritmo0)
+                resultado = self.execute(self.algoritmo0, frame)
                 self.ultimo_resultado = resultado
             except Exception as e:
                 print(f"Excecao na deteccao da reta (algoritmo{tipo}): {e}")
                 self.ultimo_resultado = -2
         elif tipo == 1:
             try:
-                resultado = self.execute(self.algoritmo1)
+                resultado = self.execute(self.algoritmo1, frame)
                 self.ultimo_resultado = resultado
             except Exception as e:
                 print(f"Excecao na deteccao da reta (algoritmo{self.tipo}): {e}")
@@ -22,14 +22,14 @@ class Algoritmo:
             self.ultimo_resultado = -2
         return self.ultimo_resultado
     
-    def execute(self, func):
+    def execute(self, func, frame):
         try:
-            return func()
+            return func(frame)
         except Exception:
             raise
     
-    def algoritmo0(self):
+    def algoritmo0(self, frame):
         return 5.36
     
-    def algoritmo1(self):
+    def algoritmo1(self, frame):
         raise Exception("Falha no algoritmo 1")
