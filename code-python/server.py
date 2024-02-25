@@ -31,9 +31,31 @@ class Server:
                 params_dict = vars(camera.config)
                 response = make_response(params_dict, 200) # dict turns into a json
                 return response
+        
+        @self.app.route('/coeficiente/<tipo>', methods=['GET'])
+        def get_coeficiente_angular(tipo):
+            if self.camera.open():
+                ret, frame = self.camera.read()
+                if not ret:
+                    response = make_response(jsonify({"message": "Erro ao capturar frame da camera"}), 500)
+                    self.camera.release()
+                    return response
+                cont = 0
+                res = 0
+                while cont < 5:
+                    now = self.algoritmo.run(int(tipo), frame)
+                    if now == -2:
+                        response = make_response(jsonify({"message": "Erro ao calcular diferenca de coeficiente angular"}), 500)
+                        self.camera.release()
+                        return response
+                    res += now
+                    cont += 1
+                res /= 5
+                response = make_response(jsonify({"result": res}), 200)
             else:
-                message = {'message': f'Requisição inválida. Método Não Permitido. O método solicitado não é suportado.'}
-                return make_response(jsonify(message), 405)
+                response = make_response(jsonify({"message": "Erro ao abrir camera"}), 500)
+            self.camera.release()
+            return response
 
     def run(self):
         self.app.run(debug=True, use_reloader=False)
