@@ -38,7 +38,7 @@ if __name__ == "__main__":
     # usa os metodos da camera para capturar imagem
     if camera.open():
         camera.configure()
-        cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
+        # cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
 
         # Start a separate thread to adjust param continuously
         param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
@@ -51,15 +51,15 @@ if __name__ == "__main__":
                     print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
                 else:
                     print("Ocorreu um erro no update, por favor verificar")
-            ret, frame = camera.read()
-            # Check if the frame was successfully read
-            if not ret:
-                print("Error: Could not read frame.")
-                break
-            cv2.imshow("Camera", frame)
-            # Check for the 'q' key to exit the loop and close the window
-            if cv2.waitKey(1) & 0xFF == ord('q'):
-                break
+            # ret, frame = camera.read()
+            # # Check if the frame was successfully read
+            # if not ret:
+            #     print("Error: Could not read frame.")
+            #     break
+            # cv2.imshow("Camera", frame)
+            # # Check for the 'q' key to exit the loop and close the window
+            # if cv2.waitKey(1) & 0xFF == ord('q'):
+            #     break
     else:
         print("Error opening camera")
     
