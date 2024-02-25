@@ -28,9 +28,8 @@ class Server:
         
         @self.app.route('/params', methods=['GET'])
         def get_params():
-            if request.method == 'GET':
-                json = vars(camera.config)
-                response = make_response(json, 200)
+                params_dict = vars(camera.config)
+                response = make_response(params_dict, 200) # dict turns into a json
                 return response
             else:
                 message = {'message': f'Requisição inválida. Método Não Permitido. O método solicitado não é suportado.'}
