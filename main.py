@@ -1,65 +1,67 @@
-import cv2 as cv
-import numpy as np
+import cv2
+import time
+import threading
+from camera import Camera
+from config import Config
+from capture import Capture
+from algoritmo import Algoritmo
+from params.camera import camera_params
+from params.paths import path_params
+from params.video import video_params
+from server import Server
 
-# initialize the camera, for multiple camera connected with assign a value in cam_port
-cam_port = 2
-cam = cv.VideoCapture(cam_port)
-k = 100
-while True:
-    k += 50
-    if(k > 300):
-        k = 300
-    # reading the input using the camera
-    result, img = cam.read()
-    # cv.imshow("teste", img)
-    # Convert the img to grayscale
-    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
-    # cv.imshow("gray", gray)
+PARAMS = [
+    'focus_absolute',
+    'exposure_time_absolute'
+    'focus_absolute'
+    'sharpness'
+    'white_balance_temperature'
+    'gain'
+    'saturation'
+    'contrast'
+    'brightness'
+]
 
-    # Apply edge detection method on the image
-    edges = cv.Canny(gray, 50, k, apertureSize=3)
-    cv.imshow("canny", edges)
+def instantiate_and_run_server(camera, algoritmo):
+    server = Server(camera, algoritmo)
+    server.run()
 
-    # This returns an array of r and theta values
-    lines = cv.HoughLines(edges, 1, np.pi/180, 200)
-    
-    # The below for loop runs till r and theta values are in the range of the 2d array
-    print("lines = ", lines)
-    for r_theta in lines:
-        arr = np.array(r_theta[0], dtype=np.float64)
-        r, theta = arr
-        # Stores the value of cos(theta) in a
-        a = np.cos(theta)
-    
-        # Stores the value of sin(theta) in b
-        b = np.sin(theta)
-    
-        # x0 stores the value rcos(theta)
-        x0 = a*r
-    
-        # y0 stores the value rsin(theta)
-        y0 = b*r
-    
-        # x1 stores the rounded off value of (rcos(theta)-1000sin(theta))
-        x1 = int(x0 + 1000*(-b))
-    
-        # y1 stores the rounded off value of (rsin(theta)+1000cos(theta))
-        y1 = int(y0 + 1000*(a))
-    
-        # x2 stores the rounded off value of (rcos(theta)+1000sin(theta))
-        x2 = int(x0 - 1000*(-b))
-    
-        # y2 stores the rounded off value of (rsin(theta)-1000cos(theta))
-        y2 = int(y0 - 1000*(a))
-    
-        # cv2.line draws a line in img from the point(x1,y1) to (x2,y2).
-        # (0,0,255) denotes the colour of the line to be
-        # drawn. In this case, it is red.
-        cv.line(img, (x1, y1), (x2, y2), (0, 0, 255), 2)
-        # cv.imshow("line_detection", img)
+if __name__ == "__main__":
 
-    if cv.waitKey(1) & 0xFF == ord('q'):
-        break
+    capture_config = Config([video_params, path_params]) # instancia as configurações de captura de video
+    camera_config = Config([camera_params, path_params]) # instancia as configurações da câmera
+    
+    captura = Capture(capture_config) # instancia o objeto responsavel pela captura
+    camera = Camera(camera_config, captura) # instancia objeto da camera
+    algoritmo = Algoritmo() # instancia objeto com algoritmo a ser executado
+    
+    # usa os metodos da camera para capturar imagem
+    if camera.open():
+        camera.configure()
+        # cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
 
-cam.release()
-cv.destroyAllWindows()
+        # Start a separate thread to adjust param continuously
+        param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
+        param_thread.start()
+
+        while True:
+            if camera.check_update():
+                sucesso = camera.execute_update()
+                if sucesso:
+                    print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
+                else:
+                    print("Ocorreu um erro no update, por favor verificar")
+            # ret, frame = camera.read()
+            # # Check if the frame was successfully read
+            # if not ret:
+            #     print("Error: Could not read frame.")
+            #     break
+            # cv2.imshow("Camera", frame)
+            # # Check for the 'q' key to exit the loop and close the window
+            # if cv2.waitKey(1) & 0xFF == ord('q'):
+            #     break
+    else:
+        print("Error opening camera")
+    
+    camera.release()
+    cv2.destroyAllWindows()
