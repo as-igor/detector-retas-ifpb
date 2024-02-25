@@ -15,7 +15,7 @@ class Algoritmo:
                 resultado = self.execute(self.algoritmo1, frame)
                 self.ultimo_resultado = resultado
             except Exception as e:
-                print(f"Excecao na deteccao da reta (algoritmo{self.tipo}): {e}")
+                print(f"Excecao na deteccao da reta (algoritmo{tipo}): {e}")
                 self.ultimo_resultado = -2
         else:
             print(f"Tipo de algoritmo invalido -> chamado tipo de algoritmo {tipo}")
