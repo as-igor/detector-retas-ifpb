@@ -4,6 +4,7 @@ import threading
 from camera import Camera
 from config import Config
 from capture import Capture
+from algoritmo import Algoritmo
 from params.camera import camera_params
 from params.paths import path_params
 from params.video import video_params
@@ -21,8 +22,8 @@ PARAMS = [
     'brightness'
 ]
 
-def instantiate_and_run_server(camera):
-    server = Server(camera)
+def instantiate_and_run_server(camera, algoritmo):
+    server = Server(camera, algoritmo)
     server.run()
 
 if __name__ == "__main__":
@@ -32,6 +33,7 @@ if __name__ == "__main__":
     
     captura = Capture(capture_config) # instancia o objeto responsavel pela captura
     camera = Camera(camera_config, captura) # instancia objeto da camera
+    algoritmo = Algoritmo() # instancia objeto com algoritmo a ser executado
     
     # usa os metodos da camera para capturar imagem
     if camera.open():
@@ -39,7 +41,7 @@ if __name__ == "__main__":
         cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
 
         # Start a separate thread to adjust param continuously
-        param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera,))
+        param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
         param_thread.start()
 
         while True:
