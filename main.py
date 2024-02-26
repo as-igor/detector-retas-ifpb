@@ -47,6 +47,7 @@ def instantiate_camera_module():
     param_thread.start()
     camera.release()
     return camera
+
 def get_camera_frame(camera):
     if camera.open():
         ret, image = camera.read()
@@ -57,24 +58,20 @@ def get_camera_frame(camera):
     return False, None
 
 
-        while True:
-            if camera.check_update():
-                sucesso = camera.execute_update()
-                if sucesso:
-                    print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
-                else:
-                    print("Ocorreu um erro no update, por favor verificar")
-            # ret, frame = camera.read()
-            # # Check if the frame was successfully read
-            # if not ret:
-            #     print("Error: Could not read frame.")
-            #     break
-            # cv2.imshow("Camera", frame)
-            # # Check for the 'q' key to exit the loop and close the window
-            # if cv2.waitKey(1) & 0xFF == ord('q'):
-            #     break
-    else:
-        print("Error opening camera")
-    
-    camera.release()
-    cv2.destroyAllWindows()
+if __name__ == "__main__":
+    camera = instantiate_camera_module()
+
+    while True:
+        if camera.check_update():
+            sucesso = camera.execute_update()
+            if sucesso:
+                print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
+            else:
+                print("Ocorreu um erro no update, por favor verificar")
+        ret, image = get_camera_frame(camera)
+        if not ret:
+            print(f"Erro ao adquirir frame")
+        else:
+            print(f"Frame adquirido com sucesso")
+            cv2.imwrite("new.png", image)
+        time.sleep(1)
