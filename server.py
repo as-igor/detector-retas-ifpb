@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, jsonify, make_response
 import logging
 
-logging.basicConfig(filename='code-python/log/app.log', level=logging.DEBUG)
+logging.basicConfig(filename='log/app.log', level=logging.DEBUG)
 
 class Server:
     def __init__(self, camera, algoritmo):
