@@ -26,8 +26,7 @@ def instantiate_and_run_server(camera, algoritmo):
     server = Server(camera, algoritmo)
     server.run()
 
-if __name__ == "__main__":
-
+def instantiate_camera_module():
     capture_config = Config([video_params, path_params]) # instancia as configurações de captura de video
     camera_config = Config([camera_params, path_params]) # instancia as configurações da câmera
     
@@ -36,6 +35,18 @@ if __name__ == "__main__":
     algoritmo = Algoritmo() # instancia objeto com algoritmo a ser executado
     
     # usa os metodos da camera para capturar imagem
+    try:
+        camera.open()
+    except Exception as e:
+        print(f"Erro ao abrir / configurar camera: {e}")
+        raise e
+
+    camera.configure()
+    # start a separate thread to adjust param continuously
+    param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
+    param_thread.start()
+    camera.release()
+    return camera
     if camera.open():
         camera.configure()
         # cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
