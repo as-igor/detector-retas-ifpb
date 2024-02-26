@@ -47,13 +47,15 @@ def instantiate_camera_module():
     param_thread.start()
     camera.release()
     return camera
+def get_camera_frame(camera):
     if camera.open():
-        camera.configure()
-        # cv2.namedWindow("Camera", cv2.WINDOW_NORMAL)
+        ret, image = camera.read()
+        if ret:
+            camera.release()
+            return True, image
+    camera.release()
+    return False, None
 
-        # Start a separate thread to adjust param continuously
-        param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
-        param_thread.start()
 
         while True:
             if camera.check_update():
