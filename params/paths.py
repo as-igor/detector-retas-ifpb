@@ -1,3 +1,3 @@
 path_params = {
-    "path": "/dev/video2"
+    "path": "/dev/video0"
 }
