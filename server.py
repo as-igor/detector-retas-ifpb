@@ -19,9 +19,14 @@ class Server:
                 data = request.get_json()  # Assuming JSON data, adjust as needed
                 logging.info(f"RECEBIDO POST:\n {data}")
                 # Process the data as needed and return a response
-                self.camera.has_update = True
-                self.camera.update_info['parameter'] = data['parameter']
-                self.camera.update_info['value'] = int(data['value'])
+                try:
+                    self.camera.update_info['parameter'] = data['parameter']
+                    self.camera.update_info['value'] = int(data['value'])
+                    self.camera.has_update = True
+                except Exception as e:
+                    response_message = {'message': f"Não foi possivel alterar o valor de \"{param}\""}
+                    response = make_response(jsonify(response_message), 500)
+                    return response
                 response_message = {'message': f"\"{param}\" -> {data['value']}"}
                 response = make_response(jsonify(response_message), 200)
                 return response
