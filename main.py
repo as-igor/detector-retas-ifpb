@@ -1,5 +1,4 @@
 import cv2
-import time
 import threading
 from camera import Camera
 from config import Config
@@ -43,28 +42,35 @@ def instantiate_camera_module():
 
     camera.configure()
     # start a separate thread to adjust param continuously
-    param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo))
+    param_thread = threading.Thread(target=instantiate_and_run_server, args=(camera, algoritmo), daemon=True)
     param_thread.start()
-    camera.release()
     return camera
 
 def get_camera_frame(camera):
     if camera.isOpened():
         ret, image = camera.read()
         if ret:
-            camera.release()
             return True, image
-    camera.release()
     return False, None
 
 def camera_update_routine(camera):
     if camera.check_update():
         sucesso = camera.execute_update()
-    if sucesso:
-        print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
-    else:
-        print("Ocorreu um erro no update, por favor verificar")
+        if sucesso:
+            print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
+        else:
+            print("Ocorreu um erro no update, por favor verificar")
 
 if __name__ == "__main__":
     camera = instantiate_camera_module()
+    while True:
+        camera_update_routine(camera)
+        res, image = get_camera_frame(camera)
+        if res:
+            cv2.imshow("frame", image)
+        else:
+            print("nao foi possivel capturar o frame")
+        if cv2.waitKey(5) & 0xFF == ord('q'):
+            break
+    exit(0)
     
