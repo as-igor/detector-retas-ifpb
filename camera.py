@@ -14,6 +14,9 @@ class Camera:
     def open(self):
         return self.capture.open()
 
+    def isOpened(self):
+        return self.capture.isOpened()
+
     def configure(self):
         to_ignore = ["path"]
         for param, value in vars(self.config).items():

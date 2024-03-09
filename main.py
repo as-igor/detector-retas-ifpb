@@ -49,7 +49,7 @@ def instantiate_camera_module():
     return camera
 
 def get_camera_frame(camera):
-    if camera.open():
+    if camera.isOpened():
         ret, image = camera.read()
         if ret:
             camera.release()
