@@ -43,7 +43,6 @@ class Server:
                 ret, frame = self.camera.read()
                 if not ret:
                     response = make_response(jsonify({"message": "Erro ao capturar frame da camera"}), 500)
-                    self.camera.release()
                     return response
                 cont = 0
                 res = 0
@@ -51,7 +50,6 @@ class Server:
                     now = self.algoritmo.run(int(tipo), frame)
                     if now == -2:
                         response = make_response(jsonify({"message": "Erro ao calcular diferenca de coeficiente angular"}), 500)
-                        self.camera.release()
                         return response
                     res += now
                     cont += 1
@@ -59,7 +57,6 @@ class Server:
                 response = make_response(jsonify({"result": res}), 200)
             else:
                 response = make_response(jsonify({"message": "Erro ao abrir camera"}), 500)
-            self.camera.release()
             return response
 
     def run(self):
