@@ -18,27 +18,45 @@ def extrair_parametros(arquivo_entrada, arquivo_saida):
     :param arquivo_entrada: Caminho do arquivo de entrada contendo os parâmetros.
     :param arquivo_saida: Caminho do arquivo de saída onde os parâmetros serão escritos.
     """
-    parametros = {}
+    parametros = []
 
     # Lê o arquivo de entrada linha por linha
     with open(arquivo_entrada, 'r') as f:
         linhas = f.readlines()
 
+    chave = None
     # Processa cada linha para extrair parâmetros
     for linha in linhas:
         if ':' not in linha or '->' in linha:
             continue
+        linha = linha.strip()
         parametro, comentario = linha.split(':',  1)
-        chave = extract_param_name(parametro)
+        teste = extract_param_name(parametro)
+        if teste == -1:
+            parametros[-1]['comentario'] += ' ' + linha
+            continue
+        else:
+            chave = teste.strip().lower().replace(' ', '_')
         valor = extract_actual_value(comentario, 'value')  
-        chave = chave.strip().lower().replace(' ', '_')
-        parametros[chave] = {'valor': valor, 'comentario': comentario}
+        parametros.append({'chave': chave, 'valor': valor, 'comentario': comentario})
 
     # Escreve os parâmetros extraídos no arquivo de saída
     with open(arquivo_saida, 'w') as f:
         f.write("camera_params = {\n")
-        for chave, info in parametros.items():
-            f.write(f'    "{chave}": {info["valor"]}, # {info["comentario"].strip()}\n')
+        for elemento in parametros:
+            chave = elemento['chave']
+            valor = elemento['valor']
+            comentario = elemento['comentario'].strip()
+            f.write(f'\t"{chave}": {valor}, # {comentario}\n')
+        f.write("}\n")
+        f.write('\n')
+        f.write("comentario_params = {\n")
+        for elemento in parametros:
+            chave = elemento['chave']
+            valor = elemento['valor']
+            comentario = elemento['comentario'].strip()
+            f.write(f'\t"{chave}": "{comentario}",\n')
+        f.write(f'\t\"path\": \"{paths.path_params["path"]}\",\n')
         f.write("}\n")
 
 def extract_actual_value(input_string, name):
@@ -65,33 +83,32 @@ def extract_param_name(input_string):
     :param input_string: A string de entrada contendo o parâmetro.
     :return: O nome do parâmetro ou None se não for encontrado.
     """
-    # Usa uma expressão regular para encontrar o primeiro nome antes do primeiro número
-    match = re.search(r'([^\d]+)\s*\d', input_string)
-
+    pattern = r'(\w+)\s+(\w+)\s+\((\w+)\)$'
+    match = re.match(pattern, input_string.strip())
     if match:
-        return match.group(1).strip()
+        name, address, type = match.groups()
+        return name
     else:
-        return None
-    
+        return -1
 
 if __name__ == "__main__":
     """
     Executa a função principal se este módulo for executado como script.
     """
     path = paths.path_params['path']
-    output_file_path = 'output/path'
-    command_output_file = output_file_path
+    saida_comando = 'helpers_test.txt'
+    path_arquivo_python_formato_dict = "params/camera.py"
 
     date = datetime.now().strftime("%d/%m/%Y %H:%M:%S")
-    list_controls = f'v4l2-ctl -d {path} --list-ctrls'
-    initial_comment = f'# Output for command -> {list_controls} <- generated at {date}\n'
+    cmd_lista_controles = f'v4l2-ctl -d {path} --list-ctrls-menus'
+    info_arquivo = f'# Output for command -> {cmd_lista_controles} <- generated at {date}\n'
 
     # Executa o comando para listar controles da câmera e salva a saída em um arquivo
-    instruction = f'printf "%s" "{initial_comment}" > {command_output_file}'
+    instruction = f'printf "%s" "{info_arquivo}" > {saida_comando}'
     subprocess.run(instruction, shell=True)
 
-    instruction = f'{list_controls} >> {command_output_file}'
+    instruction = f'{cmd_lista_controles} >> {saida_comando}'
     subprocess.run(instruction, shell=True)
     
     # Extrai parâmetros do arquivo de saída e escreve em um arquivo Python
-    extrair_parametros(command_output_file, "codigo_python/params/camera.py")
+    extrair_parametros(saida_comando, path_arquivo_python_formato_dict)
