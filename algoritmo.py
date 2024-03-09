@@ -1,3 +1,4 @@
+from helpers import algoritmo0 as detecta_retas
 class Algoritmo:
     def __init__(self):
         self.ultimo_resultado = -2
@@ -29,7 +30,7 @@ class Algoritmo:
             raise
     
     def algoritmo0(self, frame):
-        return 5.36
+        return detecta_retas(frame)
     
     def algoritmo1(self, frame):
         raise Exception("Falha no algoritmo 1")
