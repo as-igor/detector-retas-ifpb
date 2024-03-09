@@ -57,21 +57,14 @@ def get_camera_frame(camera):
     camera.release()
     return False, None
 
+def camera_update_routine(camera):
+    if camera.check_update():
+        sucesso = camera.execute_update()
+    if sucesso:
+        print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
+    else:
+        print("Ocorreu um erro no update, por favor verificar")
 
 if __name__ == "__main__":
     camera = instantiate_camera_module()
-
-    while True:
-        if camera.check_update():
-            sucesso = camera.execute_update()
-            if sucesso:
-                print(f"Update do parametro \"{sucesso}\" foi executado com sucesso!")
-            else:
-                print("Ocorreu um erro no update, por favor verificar")
-        ret, image = get_camera_frame(camera)
-        if not ret:
-            print(f"Erro ao adquirir frame")
-        else:
-            print(f"Frame adquirido com sucesso")
-            cv2.imwrite("new.png", image)
-        time.sleep(1)
+    
