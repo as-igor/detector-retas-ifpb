@@ -30,7 +30,11 @@ function applyChanges(param) {
             value: value,
         }),
     })
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok)
+            throw new Error('Resposta não foi ok');
+        return response.json();
+    })
     .then(data => {
         showSuccessNotification(mensagens.pedido_update_sucesso, data.message);
     })

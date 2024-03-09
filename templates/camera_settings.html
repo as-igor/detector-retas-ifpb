@@ -8,6 +8,7 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css" integrity="sha512-6S2HWzVFxruDlZxI3sXOZZ4/eJ8AcxkQH1+JjSe/ONCEqR9L4Ysq5JdT5ipqtzU7WHalNwzwBv+iE51gNHJNqQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
 </head>
 <body>
     <h2>Camera Settings</h2>
@@ -23,7 +24,13 @@
         <tbody>
             {% for param, value in camera_params.items() %}
                 <tr>
-                    <td>{{ param }}</td>
+                    <td>
+                        {{ param }}
+                        <span class="tooltip-icon">
+                            <i class="fa fa-info-circle"></i>
+                            <span class="tooltip-text">{{ comentario_params[param] }}</span>
+                        </span>
+                    </td>
                     <td><input type="text" id="{{ param }}" value="{{ value }}"></td>
                     <td><button onclick="applyChanges('{{ param }}')">Apply</button></td>
                 </tr>
