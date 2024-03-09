@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, jsonify, make_response
+from params.camera import comentario_params
 import logging
 
 logging.basicConfig(filename='log/app.log', level=logging.DEBUG)
@@ -11,7 +12,7 @@ class Server:
 
         @self.app.route('/')
         def index():
-            return render_template('camera_settings.html', camera_params=vars(camera.config))
+            return render_template('camera_settings.html', camera_params=vars(self.camera.config), comentario_params=comentario_params)
 
         @self.app.route('/change/<param>', methods=['POST'])
         def change(param):
