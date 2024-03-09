@@ -1,8 +1,8 @@
 import cv2 as cv
 import numpy as np
 
-COD_NAO_ENCONTROU_RETAS_REF = -20000
-COD_NAO_ENCONTROU_RETAS_OBJ = -20001
+COD_NAO_ENCONTROU_RETAS_REF = -200
+COD_NAO_ENCONTROU_RETAS_OBJ = -201
 
 def mostrar_imagem(nome_janela, imagem, em_teste):
     if not em_teste:
