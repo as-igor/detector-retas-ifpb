@@ -5,10 +5,9 @@ import logging
 logging.basicConfig(filename='log/app.log', level=logging.DEBUG)
 
 class Server:
-    def __init__(self, camera, algoritmo):
+    def __init__(self, camera):
         self.app = Flask(__name__)
         self.camera = camera
-        self.algoritmo = algoritmo
 
         @self.app.route('/')
         def index():
@@ -48,7 +47,7 @@ class Server:
                 cont = 0
                 res = 0
                 while cont < 5:
-                    now = self.algoritmo.run(int(tipo), frame)
+                    now = self.camera.algoritmo.run(int(tipo), frame)
                     if now == -2:
                         response = make_response(jsonify({"message": "Erro ao calcular diferenca de coeficiente angular"}), 500)
                         return response
