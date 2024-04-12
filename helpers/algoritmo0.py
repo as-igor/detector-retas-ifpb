@@ -1,6 +1,6 @@
 import cv2 as cv
 import numpy as np
-from codes import Codes
+from helpers.constantes import *
 
 # Definindo as variáveis de cores para marcar as retas na imagem
 blue = (0, 0, 255)
@@ -158,7 +158,7 @@ def algoritmo0(img, teste = False):
 
     if len(pontos_retas_ref) == 0:
         print(f"Nenhum par de pontos foi encontrado com os limites / processamento realizado para os ranges de cor das retas de referencia")
-        return Codes.COD_NAO_ENCONTROU_RETAS_REF
+        return COD_NAO_ENCONTROU_RETAS_REF
 
     ################### Angulos de cada reta de referência ######################################
     # para cada par de pontos das retas de referencia, calcular o coeficiente angular
@@ -187,7 +187,7 @@ def algoritmo0(img, teste = False):
     ################### Detecao objeto ######################################
     pares_pontos = deteccao_retas_objeto(gray, teste)
     if pares_pontos is None:
-        return Codes.COD_NAO_ENCONTROU_RETAS_OBJ
+        return COD_NAO_ENCONTROU_RETAS_OBJ
 
     ################### Comparacao entre angulos objeto e angulos das retas ######################################
     # variavel para calcular maior diferenca entre os pontos da reta do obj e as retas de ref
