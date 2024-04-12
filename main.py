@@ -9,18 +9,6 @@ from params.paths import path_params
 from params.video import video_params
 from server import Server
 
-PARAMS = [
-    'focus_absolute',
-    'exposure_time_absolute'
-    'focus_absolute'
-    'sharpness'
-    'white_balance_temperature'
-    'gain'
-    'saturation'
-    'contrast'
-    'brightness'
-]
-
 def instantiate_and_run_server(camera, algoritmo):
     server = Server(camera, algoritmo)
     server.run()
