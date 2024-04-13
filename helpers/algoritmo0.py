@@ -1,6 +1,7 @@
 import cv2 as cv
 import numpy as np
 from helpers.constantes import *
+from helpers.funcoes import *
 
 # Definindo as variáveis de cores para marcar as retas na imagem
 blue = (0, 0, 255)
@@ -14,203 +15,131 @@ yellow = (255, 255, 0)
 colors = [blue, red, green, magenta, cyan, yellow]
 
 range_linha_ref_verde = [(80,15,69), (85, 60, 105), 'linha ref. verde']
-#range_linha_ref_cor = [(lim. inferior), (lim. superior, nome)]
+#range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_verde]
-
-def mostrar_imagem(nome_janela, imagem, em_teste):
-    if not em_teste:
-        return
-    cv.imshow(nome_janela, imagem)
-
-def get_xy_coordinates(r_theta_pair):
-    r, theta = r_theta_pair
-
-    a = np.cos(theta)
-    b = np.sin(theta)
-
-    # x0 stores the value rcos(theta)
-    x0 = a * r
-
-    # y0 stores the value rsin(theta)
-    y0 = b * r
-
-    # x1 stores the rounded off value of (rcos(theta)-1000sin(theta))
-    x1 = int(x0 + 1000*(-b))
-
-    # y1 stores the rounded off value of (rsin(theta)+1000cos(theta))
-    y1 = int(y0 + 1000*(a))
-
-    # x2 stores the rounded off value of (rcos(theta)+1000sin(theta))
-    x2 = int(x0 - 1000*(-b))
-
-    # y2 stores the rounded off value of (rsin(theta)-1000cos(theta))
-    y2 = int(y0 - 1000*(a))
-
-    #p1 and p2
-    p1 = (x1, y1)
-    p2 = (x2, y2)
-    return p1, p2
     
-def deteccao_retas_objeto(imagem_tons_de_cinza, teste = False):
-    # aplica blurr
-    obj_blurred = cv.blur(imagem_tons_de_cinza, (3, 3))
-    mostrar_imagem("obj_blurred", obj_blurred, teste)
+def detecta_pares_pontos_retas_objeto(imagem_tons_de_cinza : cv.typing.MatLike, teste : bool = False):
+    # aplica embacamento na imagem
+    img_embacada = cv.blur(imagem_tons_de_cinza, (3, 3))
+    mostrar_imagem("img_embacada", img_embacada, teste)
 
     # aplica thresh
-    val, obj_thresh = cv.threshold(obj_blurred, 0, 255, cv.THRESH_BINARY+cv.THRESH_OTSU)
-    mostrar_imagem("obj_thresh", obj_thresh, teste)
-    print(f"Threshol val objeto = {val}")
+    val, img_thresh = cv.threshold(img_embacada, 0, 255, cv.THRESH_BINARY+cv.THRESH_OTSU)
+    mostrar_imagem("img_thresh", img_thresh, teste)
 
     # aplica operacoes de abertura e fechamento
-    kernel = cv.getStructuringElement(cv.MORPH_CROSS,(5,5))
-    obj_opening = cv.morphologyEx(obj_thresh, cv.MORPH_OPEN, kernel, iterations=20)
-    mostrar_imagem("obj_opening", obj_opening, teste)
+    kernel = cv.getStructuringElement(cv.MORPH_CROSS,(5,5)) # cruz 5x5
+    img_pos_abertura = cv.morphologyEx(img_thresh, cv.MORPH_OPEN, kernel, iterations=20)
+    mostrar_imagem("img_pos_abertura", img_pos_abertura, teste)
 
-    obj_closing = cv.morphologyEx(obj_opening, cv.MORPH_CLOSE, kernel, iterations=2)
-    mostrar_imagem("obj_closing", obj_closing, teste)
+    img_pos_fechamento = cv.morphologyEx(img_pos_abertura, cv.MORPH_CLOSE, kernel, iterations=2)
+    mostrar_imagem("img_pos_fechamento", img_pos_fechamento, teste)
 
     # aplica deteccao de bordas canny   
-    obj_canny = cv.Canny(obj_closing, 50, 150, apertureSize=3)
-    mostrar_imagem("obj_canny", obj_canny, teste)
+    img_pos_canny = cv.Canny(img_pos_fechamento, 50, 150, apertureSize=3)
+    mostrar_imagem("img_pos_canny", img_pos_canny, teste)
 
     # detecta retas no objeto
-    obj_lines = cv.HoughLines(obj_canny, .5, np.pi/360, 200)
+    raw_pares_rho_theta = cv.HoughLines(img_pos_canny, .5, np.pi/360, 200)
     
-    # informa retas do objeto
-    if obj_lines is not None:
-        print(f"Qtd. retas obj = {len(obj_lines)}")
-    else:
-        print(f"Nao foram encontradas retas para o objeto (porta). Verificar processamento de imagem.")
+    # checa se houve deteccao das retas do objeto
+    if raw_pares_rho_theta is None:
         return None
     
-    # aplica-se a funcao get_xy_coordinates para cada reta detectada pela tranformada e retorna os pares de pontos por onde passa a reta [(x1, y1) (x2, y2)]
-    # a necessidade de utilizar o indice 0 é por que o output das retas pela transformada é:
-    # [ [[r0, t0]], [[r1, t1]], ... ,[[rn, tn]] ]
-    # lista de retas em que cada reta é uma lista de pares [ri, ti]
-    pares_pontos = sorted([(get_xy_coordinates(rho_theta[0])) for rho_theta in obj_lines], key=lambda tup: max(tup, key=lambda coord: coord[1]))
-    return pares_pontos
+    return get_pares_pontos_ordenados(raw_pares_rho_theta)
 
-def deteccao_retas_linha_referencia(imagem_tons_de_cinza, nome, teste = False):
-    # aplica blurr 
-    blurred_line = cv.blur(imagem_tons_de_cinza, (3, 3))
-    mostrar_imagem(f"blurr {nome}", blurred_line, teste)
+def detecta_pares_pontos_retas_linha_ref(imagem_tons_de_cinza : cv.typing.MatLike, nome : str, teste : bool = False):
+    # aplica embacamento na imagem 
+    imagem_embacada = cv.blur(imagem_tons_de_cinza, (3, 3))
+    mostrar_imagem(f"pos embacamento {nome}", imagem_embacada, teste)
 
     # aplica threshold
-    val, thresh_line = cv.threshold(blurred_line, 0, 255, cv.THRESH_BINARY+cv.THRESH_OTSU)
-    mostrar_imagem(f"threshhold {nome}", thresh_line, teste)
+    val, imagem_binaria_threshold = cv.threshold(imagem_embacada, 0, 255, cv.THRESH_BINARY+cv.THRESH_OTSU)
+    mostrar_imagem(f"pos threshhold {nome}", imagem_binaria_threshold, teste)
     if teste:
         print(f"valor threshhold = {val}")
 
     # operacoes de fechamento e abertura para polir a imagem, variar de acordo
     # kernel = cv.getStructuringElement(cv.MORPH_CROSS,(3,3))
-    # closing_line = cv.morphologyEx(thresh_line, cv.MORPH_CLOSE, kernel, iterations=3)
-    # mostrar_imagem(f"operacao fechamento {nome}", closing_line, teste)
+    # imagem_pos_fechamento = cv.morphologyEx(imagem_binaria_threshold, cv.MORPH_CLOSE, kernel, iterations=3)
+    # mostrar_imagem(f"pos operacao fechamento {nome}", imagem_pos_fechamento, teste)
     
-    # opening_line = cv.morphologyEx(thresh_line, cv.MORPH_OPEN, kernel, iterations=3)
-    # mostrar_imagem(f"operacao abertura {nome}", opening_line, teste)
+    # imagem_pos_abertura = cv.morphologyEx(imagem_binaria_threshold, cv.MORPH_OPEN, kernel, iterations=3)
+    # mostrar_imagem(f"pos operacao abertura {nome}", imagem_pos_abertura, teste)
 
-    # deteccao de borda 
-    canny_line = cv.Canny(thresh_line, 50, 150, apertureSize=3)
-    mostrar_imagem(f"bordas {nome}", canny_line, teste)
+    # aplica deteccao de borda canny 
+    imagem_pos_canny = cv.Canny(imagem_binaria_threshold, 50, 150, apertureSize=3)
+    mostrar_imagem(f"pos filtro canny {nome}", imagem_pos_canny, teste)
 
-    # hough transform para pegar as retas
-    rho_theta = cv.HoughLines(canny_line, .5, np.pi/450, 140)
-
-    # processamento para pegar os pontos por onde passa a reta da linha de referencia (entre dois pontos passa uma reta) 
-    if rho_theta is not None:
-        print(f"Qtd. retas para range ({nome}) = {len(rho_theta)}")
-    else:
-        print(f"Nao foram encontradas retas para range ({nome}).")
+    # hough transform para detectar retas
+    raw_pares_rho_theta = cv.HoughLines(imagem_pos_canny, .5, np.pi/450, 140)
+ 
+    if raw_pares_rho_theta is None:
         return None
-    return sorted([(get_xy_coordinates(rho_theta_pair[0])) for rho_theta_pair in rho_theta], key=lambda tup: max(tup, key=lambda coord: coord[1]))
+    
+    print(f"Qtd. retas detectadas para range ({nome}) = {len(raw_pares_rho_theta)}")
+    return get_pares_pontos_ordenados(raw_pares_rho_theta)
 
 def algoritmo0(img, teste = False):
-    cv.imwrite("leitura_executada_deteccao.png", img)
-    mostrar_imagem("imagem_camera", img, teste)
+    # salva frame recebido
+    cv.imwrite("frame_recebido_algoritmo.png", img) 
 
-    # Convert the img to grayscale
+    # converte imagem para tons de cinza
     gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
-    # mostrar_imagem("tons_de_cinza", gray, teste)
 
-    hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV) # hsv para fazer mascara
-    imagens_gray_retas_ref = [] # lista recebera imagens em escala de cinza das retas de referencia
-    imagens_cor_retas_ref = [] # lista recebera imagens em cor das retas de referencia
-    all_lines = np.zeros_like(img) # matriz que recebera todas as imagens em cor detectadas
-    for limites in lista_ranges_linha_ref: # para cada linha de referencia indicada, realizar processamento
-        low, high, _ = limites # limites
+    # hsv para fazer mascara de cor
+    hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)
+    # lista recebera imagens em escala de cinza das retas de referencia 
+    imagens_gray_retas_ref = []
+    # lista recebera imagens em cor das retas de referencia
+    imagens_cor_retas_ref = []
+    # matriz que recebera todas as retas em cor detectadas
+    all_lines = np.zeros_like(img)
+    # iterar em cada linha de referencia indicada (o padrao sao duas: branca e cinza)
+    for limites in lista_ranges_linha_ref:
+        low, high, _ = limites # limites de cada intervalo de cor
         mask = cv.inRange(hsv, low, high) # cria mascara
-        imagens_gray_retas_ref.append(cv.bitwise_and(gray, gray, mask=mask)) # aplica mascara na imagem escala de cinza
-        imagens_cor_retas_ref.append(cv.bitwise_and(img, img, mask=mask)) # aplica mascara na imagem escala de cor
-        all_lines = cv.bitwise_or(all_lines, imagens_cor_retas_ref[-1]) # agrega na imagem que ocntem todas as cores
+        # aplica mascara na imagem escala de cinza (resultando numa imagem com apenas a reta de ref em escala de cinza devido a mascara)
+        imagens_gray_retas_ref.append(cv.bitwise_and(gray, gray, mask=mask)) 
+        # aplica mascara na imagem colorida (resultando numa imagem com apenas a reta de ref colorida devido a mascara)
+        imagens_cor_retas_ref.append(cv.bitwise_and(img, img, mask=mask))
+        # coloca o resultado da reta de ref em cores na imagem geral (para fins de visualizacao)
+        all_lines = cv.bitwise_or(all_lines, imagens_cor_retas_ref[-1])
 
-    # vazios para serem preenchidos com valores
-    angulos_retas_ref = []
-    pontos_retas_ref = []
-
-    # pega imagem em escala de cinza que contem apenas as retas de ref, filtradas pelas cores passadas em ref_line_color_limits
+    ################### Detecao linhas ref ######################################
+    pares_pontos_retas_linha_ref = []
+    # detecta os pares pontos (x1, y1) (x2, y2) pelos quais passa a reta para cada linha de referencia
     for idx, imagem_gray in enumerate(imagens_gray_retas_ref):
         nome = lista_ranges_linha_ref[idx][2]
-        pares_pontos = deteccao_retas_linha_referencia(imagem_gray, nome, teste)
-        if pares_pontos is not None:
-            pontos_retas_ref.extend(pares_pontos)
+        pares_pontos_linha_atual = detecta_pares_pontos_retas_linha_ref(imagem_gray, nome, teste)
+        if pares_pontos_linha_atual is None:
+            print(f"Nenhum par de pontos foi encontrado com os limites / processamento realizado para os ranges de cor das retas de referencia")
+            return COD_NAO_ENCONTROU_RETAS_REF # retorna e encerra o algoritmo
+        pares_pontos_retas_linha_ref.extend(pares_pontos_linha_atual)
 
-    if len(pontos_retas_ref) == 0:
-        print(f"Nenhum par de pontos foi encontrado com os limites / processamento realizado para os ranges de cor das retas de referencia")
-        return COD_NAO_ENCONTROU_RETAS_REF
 
-    ################### Angulos de cada reta de referência ######################################
-    # para cada par de pontos das retas de referencia, calcular o coeficiente angular
-    for num, par in enumerate(pontos_retas_ref):
+    # para cada par de pontos das retas das linhas de referencia, calcular o coeficiente angular
+    angulos_retas_linha_ref = []
+    for par in pares_pontos_retas_linha_ref:
         p1, p2 = par
-        x1, y1 = p1
-        x2, y2 = p2
-        
-        m = 0
-        if x2 == x1:
-            m = np.inf
-        else:
-            m = (y2 - y1) / (x2 - x1)
-
-        # com valor de m, calcular angulo em graus
-        ang = np.arctan(m) * 180. / np.pi
-        angulos_retas_ref.append(ang) # adicionar aos angulos encontrados para cada reta das linhas de referencia
-        cv.line(all_lines, p1, p2, colors[num % len(colors)], 2) # desenha reta passando entre pontos com cor indicada
+        ang = retorna_angulo_dado_par_pontos(p1, p2)
+        angulos_retas_linha_ref.append(ang)
     
-    mostrar_imagem(f"retas de referencia detectadas", all_lines, teste)
-    if teste:
-        print("angulos das retas de referencia:")
-        for angulo in angulos_retas_ref:
-            print(angulo)
-
     ################### Detecao objeto ######################################
-    pares_pontos = deteccao_retas_objeto(gray, teste)
-    if pares_pontos is None:
+    pares_pontos_objeto = detecta_pares_pontos_retas_objeto(gray, teste)
+    if pares_pontos_objeto is None:
+        print(f"Nenhum par de pontos foi encontrado para a deteccao com objeto")
         return COD_NAO_ENCONTROU_RETAS_OBJ
+    
+    angulos_retas_objeto = []
+    for par in pares_pontos_objeto:
+        p1, p2 = par
+        ang = retorna_angulo_dado_par_pontos(p1, p2)
+        angulos_retas_objeto.append(ang)
 
     ################### Comparacao entre angulos objeto e angulos das retas ######################################
-    # variavel para calcular maior diferenca entre os pontos da reta do obj e as retas de ref
-    max_diff = -20000
-    for idx, par in enumerate(pares_pontos):
-        p1, p2 = par
-        x1, y1 = p1
-        x2, y2 = p2
-        m = 0
-        if x2 == x1:
-            m = np.inf
-        else:
-            m = (y2 - y1) / (x2 - x1)
-        ang = np.arctan(m) * 180 / np.pi # calcula angulo da reta formada pelo objeto
-        print(f"{idx + 1}. angulo reta do objeto = {ang}")
-
-        # computa melhor resultado entre o angulo atual (da reta formada pela borda do objeto) e os angulos obtidos pelas linhas de referencia
-        for angulo in angulos_retas_ref:
-            max_diff = max(max_diff, abs(angulo - ang))
-
-        line_img = img # copia da imagem pura
-        cv.line(line_img, p1, p2, colors[idx % len(colors)], 2) # desenha retas passando pelos pontos (objeto -> porta)
-        # mostrar_imagem("obj_line_detection", line_img, teste)
-
-    print(f"\nmax diff = {max_diff}\n")
-    return max_diff
+    maior_diferenca_angulos = maior_diferenca_abs_elementos_duas_listas(angulos_retas_linha_ref, angulos_retas_objeto)
+    print(f"maior diferenca = {maior_diferenca_angulos}")
+    return maior_diferenca_angulos

@@ -1,0 +1,98 @@
+import numpy as np
+import cv2
+from constantes import *
+from typing import Tuple
+
+def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
+    r, theta = r_theta_pair
+
+    a = np.cos(theta)
+    b = np.sin(theta)
+
+    # x0 stores the value rcos(theta)
+    x0 = a * r
+
+    # y0 stores the value rsin(theta)
+    y0 = b * r
+
+    # x1 stores the rounded off value of (rcos(theta)-1000sin(theta))
+    x1 = int(x0 + 1000*(-b))
+
+    # y1 stores the rounded off value of (rsin(theta)+1000cos(theta))
+    y1 = int(y0 + 1000*(a))
+
+    # x2 stores the rounded off value of (rcos(theta)+1000sin(theta))
+    x2 = int(x0 - 1000*(-b))
+
+    # y2 stores the rounded off value of (rsin(theta)-1000cos(theta))
+    y2 = int(y0 - 1000*(a))
+
+    #p1 and p2
+    p1 = (x1, y1)
+    p2 = (x2, y2)
+    return (p1, p2)
+
+def converte_saida_hough_transform_para_lista_pares_rho_theta(raw_rho_theta_list):
+    # a necessidade de fazer essa conversao é porque o output da funcao da transformada é nessa forma:
+    # [ [[r0, t0]], [[r1, t1]], ... ,[[rn, tn]] ]
+    lista_convertida = [lista[0] for lista in raw_rho_theta_list]
+    return lista_convertida
+
+def mostrar_imagem(nome_janela : str, imagem : cv2.typing.MatLike, em_teste : bool):
+    if not em_teste:
+        return
+    cv2.imshow(nome_janela, imagem)
+
+def retornou_codigo_erro(codigo):
+    return codigo == COD_NAO_ENCONTROU_RETAS_OBJ or codigo == COD_NAO_ENCONTROU_RETAS_REF
+
+def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv2.typing.MatLike):
+    skips = 0
+    acumulador = 0.0
+    
+    for _ in range(0, NUMERO_EXECUCOES_ALGORTIMO):
+        resultado_iteracao = algoritmo(tipo, frame)
+        if retornou_codigo_erro(resultado_iteracao):
+            skips += 1
+        else:
+            acumulador += resultado_iteracao
+    
+    valor_medio = 0.0
+    validos = NUMERO_EXECUCOES_ALGORTIMO - skips
+    if validos:
+        valor_medio = acumulador / validos
+    
+    return valor_medio, skips
+
+def retorna_angulo_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]) -> float:
+    x1, y1 = p1
+    x2, y2 = p2
+        
+    m = 0
+    if x2 == x1:
+        m = np.inf
+    else:
+        m = (y2 - y1) / (x2 - x1)
+
+    # com valor de m, calcular angulo em graus
+    ang = np.arctan(m) * 180. / np.pi
+    return ang
+
+def maior_diferenca_abs_elementos_duas_listas(lista1 : list, lista2 : list):
+    max_diff = -1
+    for el1 in lista1:
+        for el2 in lista2:
+            max_diff = max(max_diff, abs(el1 - el2))
+    return max_diff
+
+def extrair_maior_y_par_pontos(tupla_par_pontos):
+    # Extrai os valores de y de cada par de coordenadas na tupla
+    y_valores = max([par[1] for par in tupla_par_pontos])
+    return y_valores
+
+def get_pares_pontos_ordenados(saida_transformada_hough):
+    lista_pares_rho_theta = converte_saida_hough_transform_para_lista_pares_rho_theta(saida_transformada_hough)
+    # a funcao get_xy_coordinates para cada reta detectada pela tranformada e retorna os pares de pontos por onde passa a reta [(x1, y1) (x2, y2)]
+    lista_pares_pontos = [(get_xy_coordinates(par)) for par in lista_pares_rho_theta]
+    pares_pontos_ordenados = sorted(lista_pares_pontos, key=extrair_maior_y_par_pontos, reverse=True)
+    return pares_pontos_ordenados
