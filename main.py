@@ -38,10 +38,10 @@ if __name__ == "__main__":
     camera = instantiate_camera_module()
 
     # instancia objeto do servidor (precisa do objeto câmera)
-    server = instantiate_server()
+    server = instantiate_server(camera)
 
     # instancia um objeto do modulo da camera
-    modulo = Modulo(camera, server)
+    modulo = Modulo(server)
     
     # inicia o modulo (thread para o server e while true na rotina da camera)
     modulo.start()

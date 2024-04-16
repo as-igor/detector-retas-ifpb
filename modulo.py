@@ -2,8 +2,8 @@ import cv2
 import threading
 
 class Modulo:
-    def __init__(self, camera, server) -> None:
-        self.camera = camera
+    def __init__(self, server) -> None:
+        self.camera = server.camera
         self.server = server
     
     def start(self):
