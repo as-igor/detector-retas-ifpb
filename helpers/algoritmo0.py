@@ -115,9 +115,13 @@ def algoritmo0(img, teste = False):
         nome = lista_ranges_linha_ref[idx][2]
         pares_pontos_linha_atual = detecta_pares_pontos_retas_linha_ref(imagem_gray, nome, teste)
         if pares_pontos_linha_atual is None:
-            print(f"Nenhum par de pontos foi encontrado com os limites / processamento realizado para os ranges de cor das retas de referencia")
-            return COD_NAO_ENCONTROU_RETAS_REF # retorna e encerra o algoritmo
-        pares_pontos_retas_linha_ref.extend(pares_pontos_linha_atual)
+            print(f"Nenhum par de pontos por onde passa uma reta foi encontrado para \"{nome}\"")
+        else:
+            print(f"Encontrado pelo menos um par de pontos para {nome}")
+            pares_pontos_retas_linha_ref.extend(pares_pontos_linha_atual)
+    # caso nenhum par de pontos tenha sido encontrado para alguma linha de referencia
+    if len(pares_pontos_retas_linha_ref) == 0:
+        return COD_NAO_ENCONTROU_RETAS_REF # retorna e encerra o algoritmo
 
 
     # para cada par de pontos das retas das linhas de referencia, calcular o coeficiente angular
