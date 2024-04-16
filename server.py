@@ -18,9 +18,8 @@ class Server:
 
         @self.app.route('/change/<param>', methods=['POST'])
         def change(param):
-            data = request.get_json()  # Assuming JSON data, adjust as needed
+            data = request.get_json()
             logging.info(f"RECEBIDO POST:\n {data}")
-            # Process the data as needed and return a response
             try:
                 self.camera.update_info['parameter'] = data['parameter']
                 self.camera.update_info['value'] = int(data['value'])
@@ -35,9 +34,9 @@ class Server:
         
         @self.app.route('/params', methods=['GET'])
         def get_params():
-                params_dict = vars(camera.config)
-                response = make_response(params_dict, 200) # dict turns into a json
-                return response
+            params_dict = vars(camera.config)
+            response = make_response(params_dict, 200) # dict turns into a json
+            return response
         
         @self.app.route('/coeficiente/<tipo>', methods=['GET'])
         def get_coeficiente_angular(tipo):

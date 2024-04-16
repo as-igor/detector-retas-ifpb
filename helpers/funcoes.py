@@ -1,6 +1,6 @@
 import numpy as np
 import cv2
-from constantes import *
+from helpers.constantes import *
 from typing import Tuple
 
 def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
@@ -87,8 +87,8 @@ def maior_diferenca_abs_elementos_duas_listas(lista1 : list, lista2 : list):
 
 def extrair_maior_y_par_pontos(tupla_par_pontos):
     # Extrai os valores de y de cada par de coordenadas na tupla
-    y_valores = max([par[1] for par in tupla_par_pontos])
-    return y_valores
+    maior_y = max([par[1] for par in tupla_par_pontos])
+    return maior_y
 
 def get_pares_pontos_ordenados(saida_transformada_hough):
     lista_pares_rho_theta = converte_saida_hough_transform_para_lista_pares_rho_theta(saida_transformada_hough)
