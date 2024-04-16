@@ -3,7 +3,12 @@
 ## Classe Server
 
 Esta classe compõe de um servidor Flask e uma instancia de câmera para interagir com o hardware.
-As rotas estão definidas
+As rotas estão definidas no construtor.
+
+- `/` - Renderiza uma página com todos os parâmetros ajustáveis da câmera de acordo com o driver V4L2.
+- `/change/<param>` - Realiza a interação com o hardware, alterando o valor do parâmetro passado pelo valor especificado na página.
+- `/params` - Renderiza um json com o valor atual de todos os parâmetros.
+- `/coeficiente/<tipo>` - Roda o algoritmo de detecção das retas especificado em *tipo*.
 
 ## Classe Camera
 
@@ -47,3 +52,14 @@ Utilizada para executar os algoritmos, pode ser estendida para compreender quant
 - `algoritmo0()` é o método que executa o algoritmo zero. Chama a função definida em *helpers* passando o frame de interesse e retorna um *float* que é a maior diferença encontrada entre as retas após passagem pelo algoritmo.
 
 A partir daqui, cada método adicionado é um tipo de algoritmo.
+
+## Classe Modulo
+
+Possui dois métodos principais: **start** e **rotina** e dois métodos auxiliares para a rotina da câmera. O método **start** é chamado para a execução do módulo, ele cria uma thread para rodar o servidor e chama a rotina principal para rodar indefinidamente. Quando a execução é cancelada, o programa finaliza com `exit(0)`.
+
+## Como executar ?
+
+1. Conectar o seu hardware de vídeo
+2. Executar o script `cria_arquivo.py` que está na pasta *helpers*
+3. Verificar se o *path* no arquivo *params/paths.py* está correto
+4. `python3 main.py`
