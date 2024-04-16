@@ -72,4 +72,4 @@ class Camera:
     
     def escreve_parametros_arquivo(self):
         with open('ultima_config.json', 'w') as file:
-            json.dump(vars(self.config), file)
+            json.dump(vars(self.config), file, indent=2)
