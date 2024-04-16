@@ -1,7 +1,8 @@
-from helpers import algoritmo0 as detecta_retas
+from helpers.algoritmo0 import algoritmo0 as detecta_retas
+from helpers.constantes import *
 class Algoritmo:
     def __init__(self):
-        self.ultimo_resultado = -2
+        self.ultimo_resultado = COD_EXCECAO_ALGORITMO_DETECCAO
 
     def run(self, tipo : int, frame):
         if tipo == 0:
@@ -10,17 +11,17 @@ class Algoritmo:
                 self.ultimo_resultado = resultado
             except Exception as e:
                 print(f"Excecao na deteccao da reta (algoritmo{tipo}): {e}")
-                self.ultimo_resultado = -2
+                self.ultimo_resultado = COD_EXCECAO_ALGORITMO_DETECCAO
         elif tipo == 1:
             try:
                 resultado = self.execute(self.algoritmo1, frame)
                 self.ultimo_resultado = resultado
             except Exception as e:
                 print(f"Excecao na deteccao da reta (algoritmo{tipo}): {e}")
-                self.ultimo_resultado = -2
+                self.ultimo_resultado = COD_EXCECAO_ALGORITMO_DETECCAO
         else:
             print(f"Tipo de algoritmo invalido -> chamado tipo de algoritmo {tipo}")
-            self.ultimo_resultado = -2
+            self.ultimo_resultado = COD_EXCECAO_ALGORITMO_DETECCAO
         return self.ultimo_resultado
     
     def execute(self, func, frame):
