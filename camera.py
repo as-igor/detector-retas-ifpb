@@ -4,7 +4,7 @@ from capture import Capture
 from algoritmo import Algoritmo
 
 class Camera:
-    def __init__(self, config_instance : Config, capture_instance : Capture, algoritmo : Algortimo):
+    def __init__(self, config_instance : Config, capture_instance : Capture, algoritmo : Algoritmo):
         self.config = config_instance
         self.capture = capture_instance
         self.has_update = False

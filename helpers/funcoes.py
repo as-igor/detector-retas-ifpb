@@ -50,7 +50,7 @@ def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv
     skips = 0
     acumulador = 0.0
     
-    for _ in range(0, NUMERO_EXECUCOES_ALGORTIMO):
+    for _ in range(0, NUMERO_EXECUCOES_ALGORITMO):
         resultado_iteracao = algoritmo(tipo, frame)
         if retornou_codigo_erro(resultado_iteracao):
             skips += 1
@@ -58,7 +58,7 @@ def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv
             acumulador += resultado_iteracao
     
     valor_medio = 0.0
-    validos = NUMERO_EXECUCOES_ALGORTIMO - skips
+    validos = NUMERO_EXECUCOES_ALGORITMO - skips
     if validos:
         valor_medio = acumulador / validos
     
