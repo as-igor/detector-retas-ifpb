@@ -1,4 +1,5 @@
 import subprocess
+import json
 from config import Config
 from capture import Capture
 from algoritmo import Algoritmo
@@ -58,6 +59,7 @@ class Camera:
 
     def update_param_value(self, param, value):
         vars(self.config)[param] = value
+        self.escreve_parametros_arquivo()
     
     def check_update(self):
         return self.has_update
@@ -67,3 +69,7 @@ class Camera:
         sucesso = self.change_param(param, value)
         self.has_update = False
         return sucesso
+    
+    def escreve_parametros_arquivo(self):
+        with open('ultima_config.json', 'w') as file:
+            json.dump(vars(self.config), file)
