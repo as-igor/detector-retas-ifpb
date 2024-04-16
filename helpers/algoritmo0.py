@@ -15,10 +15,12 @@ yellow = (255, 255, 0)
 colors = [blue, red, green, magenta, cyan, yellow]
 
 range_linha_ref_verde = [(80,15,69), (85, 60, 105), 'linha ref. verde']
+range_linha_ref_azul = [(80,15,69), (85, 60, 105), 'linha ref. azul']
+
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 
 #min max nome
-lista_ranges_linha_ref = [range_linha_ref_verde]
+lista_ranges_linha_ref = [range_linha_ref_verde, range_linha_ref_azul]
     
 def detecta_pares_pontos_retas_objeto(imagem_tons_de_cinza : cv.typing.MatLike, teste : bool = False):
     # aplica embacamento na imagem
