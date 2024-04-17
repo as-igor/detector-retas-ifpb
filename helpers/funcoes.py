@@ -1,6 +1,6 @@
 import numpy as np
 import cv2
-from helpers.constantes import *
+from constantes import *
 from typing import Tuple
 
 def get_xy_coordinates(r_theta_pair : Tuple[float, float]):

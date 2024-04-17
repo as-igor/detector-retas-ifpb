@@ -19,6 +19,7 @@ class Modulo:
             res, image = self.get_camera_frame() # captura frame
             if res: # mostra o frame
                 cv2.imshow("frame", image)
+                cv2.imwrite('ultimo_fram.png', image)
             else: # caso erro
                 print("nao foi possivel capturar o frame")
             if cv2.waitKey(5) & 0xFF == ord('q'): # checa finalizacao

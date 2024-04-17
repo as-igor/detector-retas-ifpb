@@ -1,7 +1,6 @@
 import re
 import subprocess
 from datetime import datetime
-from params import paths
 
 """
 Este módulo fornece funcionalidades para extrair parâmetros de uma câmera de um arquivo de entrada e
@@ -56,7 +55,7 @@ def extrair_parametros(arquivo_entrada, arquivo_saida):
             valor = elemento['valor']
             comentario = elemento['comentario'].strip()
             f.write(f'\t"{chave}": "{comentario}",\n')
-        f.write(f'\t\"path\": \"{paths.path_params["path"]}\",\n')
+        f.write(f'\t\"path\": \"/dev/video0\",\n')
         f.write("}\n")
 
 def extract_actual_value(input_string, name):
@@ -95,7 +94,7 @@ if __name__ == "__main__":
     """
     Executa a função principal se este módulo for executado como script.
     """
-    path = paths.path_params['path']
+    path = '/dev/video0'
     saida_comando = 'helpers_test.txt'
     path_arquivo_python_formato_dict = "params/camera.py"
 
