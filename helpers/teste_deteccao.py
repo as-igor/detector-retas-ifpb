@@ -28,7 +28,7 @@ def detecta_pares_pontos_retas_linha_ref1(imagem_tons_de_cinza : cv2.typing.MatL
     mostrar_imagem(f"pos filtro canny {nome}", imagem_pos_canny, teste)
 
     # hough transform para detectar retas
-    raw_pares_rho_theta = cv2.HoughLines(imagem_pos_canny, .5, np.pi/180., 200)
+    raw_pares_rho_theta = cv2.HoughLines(imagem_pos_canny, .5, np.pi/180., 350)
  
     if raw_pares_rho_theta is None:
         return None
