@@ -14,11 +14,13 @@ yellow = (255, 255, 0)
 # Lista 'colors'
 colors = [blue, red, green, magenta, cyan, yellow]
 
-range_linha_ref_branca = [(0,0,80), (179, 20, 125), 'linha ref. branca']
+range_linha_ref_branca = [(0,0,80), (179, 20, 125), 'linha_ref_branca']
+range_linha_ref_verde = [(63,76,140), (85, 190, 225), 'linha_ref_verde']
+
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 
 #min max nome
-lista_ranges_linha_ref = [range_linha_ref_branca]
+lista_ranges_linha_ref = [range_linha_ref_branca, range_linha_ref_verde]
     
 def detecta_pares_pontos_retas_objeto(imagem_tons_de_cinza : cv.typing.MatLike, teste : bool = False):
     # aplica embacamento na imagem
@@ -74,7 +76,7 @@ def detecta_pares_pontos_retas_linha_ref(imagem_tons_de_cinza : cv.typing.MatLik
     mostrar_imagem(f"pos filtro canny {nome}", imagem_pos_canny, teste)
 
     # hough transform para detectar retas
-    raw_pares_rho_theta = cv.HoughLines(imagem_pos_canny, .5, np.pi/450, 140)
+    raw_pares_rho_theta = cv.HoughLines(imagem_pos_canny, .5, np.pi/180, 205)
  
     if raw_pares_rho_theta is None:
         return None
@@ -97,12 +99,15 @@ def algoritmo0(img, teste = False):
     imagens_cor_retas_ref = []
     # matriz que recebera todas as retas em cor detectadas
     all_lines = np.zeros_like(img)
-    # iterar em cada linha de referencia indicada (o padrao sao duas: branca e cinza)
+    # iterar em cada linha de referencia indicada (o padrao sao duas: branca e verde)
     for limites in lista_ranges_linha_ref:
-        low, high, _ = limites # limites de cada intervalo de cor
+        low, high, nome = limites # limites de cada intervalo de cor
         mask = cv.inRange(hsv, low, high) # cria mascara
+        cv2.imwrite(f"mascara-range-{nome}.png", mask)
+        cv2.imwrite(f"gray-{nome}.png", gray)
         # aplica mascara na imagem escala de cinza (resultando numa imagem com apenas a reta de ref em escala de cinza devido a mascara)
-        imagens_gray_retas_ref.append(cv.bitwise_and(gray, gray, mask=mask)) 
+        imagens_gray_retas_ref.append(cv.bitwise_and(gray, gray, mask=mask))
+        cv2.imwrite(f"{nome}-mascara.png", imagens_gray_retas_ref[-1])
         # aplica mascara na imagem colorida (resultando numa imagem com apenas a reta de ref colorida devido a mascara)
         imagens_cor_retas_ref.append(cv.bitwise_and(img, img, mask=mask))
         # coloca o resultado da reta de ref em cores na imagem geral (para fins de visualizacao)

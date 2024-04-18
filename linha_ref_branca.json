@@ -15,6 +15,5 @@
   "tilt_absolute": 0,
   "focus_absolute": 0,
   "focus_auto": 0,
-  "zoom_absolute": 120,
-  "path": "/dev/video0"
+  "zoom_absolute": 200
 }
