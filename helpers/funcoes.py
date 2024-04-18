@@ -46,7 +46,8 @@ def mostrar_imagem(nome_janela : str, imagem : cv2.typing.MatLike, em_teste : bo
     cv2.resizeWindow(nome_janela, 700, 700)
 
 def retornou_codigo_erro(codigo):
-    return codigo == COD_NAO_ENCONTROU_RETAS_OBJ or codigo == COD_NAO_ENCONTROU_RETAS_REF
+    codigos_erro = [COD_EXCECAO_ALGORITMO_DETECCAO, COD_NAO_ENCONTROU_RETAS_OBJ, COD_NAO_ENCONTROU_RETAS_REF]
+    return codigo in codigos_erro
 
 def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv2.typing.MatLike):
     skips = 0
