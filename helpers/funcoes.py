@@ -41,7 +41,9 @@ def converte_saida_hough_transform_para_lista_pares_rho_theta(raw_rho_theta_list
 def mostrar_imagem(nome_janela : str, imagem : cv2.typing.MatLike, em_teste : bool):
     if not em_teste:
         return
+    cv2.namedWindow(nome_janela, cv2.WINDOW_KEEPRATIO)
     cv2.imshow(nome_janela, imagem)
+    cv2.resizeWindow(nome_janela, 700, 700)
 
 def retornou_codigo_erro(codigo):
     return codigo == COD_NAO_ENCONTROU_RETAS_OBJ or codigo == COD_NAO_ENCONTROU_RETAS_REF
