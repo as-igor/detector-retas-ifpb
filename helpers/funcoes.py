@@ -89,12 +89,12 @@ def maior_diferenca_abs_elementos_duas_listas(lista1 : list, lista2 : list):
 
 def extrair_menor_y_par_pontos(tupla_par_pontos):
     # Extrai os valores de y de cada par de coordenadas na tupla
-    maior_y = min([par[1] for par in tupla_par_pontos])
-    return maior_y
+    menor_y = min([par[1] for par in tupla_par_pontos])
+    return menor_y
 
 def get_pares_pontos_ordenados(saida_transformada_hough):
     lista_pares_rho_theta = converte_saida_hough_transform_para_lista_pares_rho_theta(saida_transformada_hough)
     # a funcao get_xy_coordinates para cada reta detectada pela tranformada e retorna os pares de pontos por onde passa a reta [(x1, y1) (x2, y2)]
     lista_pares_pontos = [(get_xy_coordinates(par)) for par in lista_pares_rho_theta]
-    pares_pontos_ordenados = sorted(lista_pares_pontos, key=extrair_menor_y_par_pontos, reverse=True)
+    pares_pontos_ordenados = sorted(lista_pares_pontos, key=extrair_menor_y_par_pontos, reverse=False)
     return pares_pontos_ordenados
