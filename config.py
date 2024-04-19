@@ -8,11 +8,12 @@ class Config:
 
     def lista_ordenada_parametros(self, dicionario):
         lista = []
+        palavras = ['auto', 'automatic']
         for key, val in dicionario.items():
-            if "auto" in key or "automatic" in key:
+            if any(palavra in key for palavra in palavras):
                 lista.append((key, val))
         for key, val in dicionario.items():
-            if not "auto" in key:
+            if not any(palavra in key for palavra in palavras):
                 lista.append((key, val))
         return lista
         
