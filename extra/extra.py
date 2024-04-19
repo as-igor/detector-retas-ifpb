@@ -12,7 +12,7 @@ def show_img(imagem):
 
 
 range_linha_ref_branca = [(0,0,135), (179, 15, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(63,76,140), (85, 190, 225), 'linha_ref_verde']
+range_linha_ref_verde = [(90,164,255), (90, 202, 255), 'linha_ref_verde']
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 
@@ -26,7 +26,8 @@ for elemento in lista_ranges_linha_ref:
     mask = cv2.inRange(hsv, low, high)
     mediana = cv2.medianBlur(mask, 21)
     edge = cv2.Canny(mediana, 250, 230, None, 7, True)
-    retas = cv2.HoughLines(edge, 1, np.pi / 180., 170, None, 0, 0)
+    show_img(edge)
+    retas = cv2.HoughLines(edge, 1, np.pi / 180., 150, None, 0, 0)
     if retas is not None:
         print(f"qtd retas para {nome} = {len(retas)}")
         pares = get_pares_pontos_ordenados(retas)
@@ -35,6 +36,9 @@ for elemento in lista_ranges_linha_ref:
                 cv2.line(img, par[0], par[1], (0, 0, 255), 2)
             else:
                 cv2.line(img, par[0], par[1], (255, 0, 0), 2)
+            angulo = retorna_angulo_dado_par_pontos(par[0], par[1])
+            print(f"{angulo}")
+
     else:
         print(f"qtd retas para {nome} = 0")
 

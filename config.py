@@ -9,7 +9,7 @@ class Config:
     def lista_ordenada_parametros(self, dicionario):
         lista = []
         for key, val in dicionario.items():
-            if "auto" or "automatic" in key:
+            if "auto" in key or "automatic" in key:
                 lista.append((key, val))
         for key, val in dicionario.items():
             if not "auto" in key:

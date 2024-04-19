@@ -1,21 +1,21 @@
 camera_params = {
+  "white_balance_temperature_auto": 0,
+  "exposure_auto": 1,
+  "exposure_auto_priority": 0,
+  "focus_auto": 0,
   "brightness": 150,
   "contrast": 255,
   "saturation": 255,
-  "white_balance_temperature_auto": 0,
   "gain": 0,
   "power_line_frequency": 1,
-  "white_balance_temperature": 5900,
+  "white_balance_temperature": 5000,
   "sharpness": 150,
-  "backlight_compensation": 0,
-  "exposure_auto": 1,
+  "backlight_compensation": 25,
   "exposure_absolute": 500,
-  "exposure_auto_priority": 0,
   "pan_absolute": 0,
   "tilt_absolute": 0,
   "focus_absolute": 0,
-  "focus_auto": 0,
-  "zoom_absolute": 200
+  "zoom_absolute": 100
 }
 
 comentario_params = {
