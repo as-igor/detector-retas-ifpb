@@ -3,7 +3,7 @@ import json
 from config import Config
 from capture import Capture
 from algoritmo import Algoritmo
-
+from helpers.constantes import PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA
 class Camera:
     def __init__(self, config_instance : Config, capture_instance : Capture, algoritmo : Algoritmo):
         self.config = config_instance
@@ -71,5 +71,5 @@ class Camera:
         return sucesso
     
     def escreve_parametros_arquivo(self):
-        with open('ultima_config.json', 'w') as file:
+        with open(PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA, 'w') as file:
             json.dump(vars(self.config), file, indent=2)

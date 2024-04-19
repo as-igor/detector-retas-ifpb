@@ -1,3 +1,5 @@
+import os
+import json
 from camera import Camera
 from config import Config
 from capture import Capture
@@ -7,14 +9,19 @@ from modulo import Modulo
 from params.camera import camera_params
 from params.paths import path_params
 from params.video import video_params
+from helpers.constantes import PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA
 
 def instantiate_server(camera):
     server = Server(camera)
     return server
 
 def instantiate_camera_module():
+    # checa se existe uma ultima configuração setada, caso exista utiliza-a
+    dict_configs_camera = checa_arquivo_ultima_config()
+    if dict_configs_camera is None:
+        dict_configs_camera = camera_params
     capture_config = Config([video_params, path_params]) # instancia as configurações de captura de video
-    camera_config = Config([camera_params, path_params]) # instancia as configurações da câmera
+    camera_config = Config([dict_configs_camera, path_params]) # instancia as configurações da câmera
     algoritmo = Algoritmo() # instancia objeto com algoritmo a ser executado
     
     captura = Capture(capture_config) # instancia o objeto responsavel pela captura
@@ -32,6 +39,12 @@ def instantiate_camera_module():
 
     # retorna um instancia totalmente configurada e pronta para uso
     return camera
+
+def checa_arquivo_ultima_config():
+    if os.path.exists(PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA): # se existe uma ultima config setada
+        with open(PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA, 'r') as file:
+            return json.load(file)
+    return None
 
 if __name__ == "__main__":
     # instancia objeto da camera
