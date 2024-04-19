@@ -16,16 +16,16 @@ def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
     y0 = b * r
 
     # x1 stores the rounded off value of (rcos(theta)-1000sin(theta))
-    x1 = int(x0 + 1000*(-b))
+    x1 = int(x0 + 5000*(-b))
 
     # y1 stores the rounded off value of (rsin(theta)+1000cos(theta))
-    y1 = int(y0 + 1000*(a))
+    y1 = int(y0 + 5000*(a))
 
     # x2 stores the rounded off value of (rcos(theta)+1000sin(theta))
-    x2 = int(x0 - 1000*(-b))
+    x2 = int(x0 - 5000*(-b))
 
     # y2 stores the rounded off value of (rsin(theta)-1000cos(theta))
-    y2 = int(y0 - 1000*(a))
+    y2 = int(y0 - 5000*(a))
 
     #p1 and p2
     p1 = (x1, y1)

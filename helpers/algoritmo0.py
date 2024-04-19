@@ -14,7 +14,7 @@ yellow = (255, 255, 0)
 # Lista 'colors'
 colors = [blue, red, green, magenta, cyan, yellow]
 
-range_linha_ref_branca = [(0,0,80), (179, 20, 125), 'linha_ref_branca']
+range_linha_ref_branca = [(0,0,135), (179, 15, 255), 'linha_ref_branca']
 range_linha_ref_verde = [(63,76,140), (85, 190, 225), 'linha_ref_verde']
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
