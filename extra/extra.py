@@ -37,7 +37,7 @@ for elemento in lista_ranges_linha_ref:
             else:
                 cv2.line(img, par[0], par[1], (255, 0, 0), 2)
             angulo = retorna_angulo_dado_par_pontos(par[0], par[1])
-            print(f"{angulo}")
+            print(f"{angulo}º, {par}")
 
     else:
         print(f"qtd retas para {nome} = 0")
