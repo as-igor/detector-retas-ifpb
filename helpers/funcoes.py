@@ -15,17 +15,17 @@ def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
     # y0 stores the value rsin(theta)
     y0 = b * r
 
-    # x1 stores the rounded off value of (rcos(theta)-1000sin(theta))
-    x1 = int(x0 + 5000*(-b))
+    # x1 stores the rounded off value of (rcos(theta)-5000sin(theta))
+    x1 = int(x0 + 5000 * (-b))
 
-    # y1 stores the rounded off value of (rsin(theta)+1000cos(theta))
-    y1 = int(y0 + 5000*(a))
+    # y1 stores the rounded off value of (rsin(theta)+5000cos(theta))
+    y1 = int(y0 + 5000 * (a))
 
-    # x2 stores the rounded off value of (rcos(theta)+1000sin(theta))
-    x2 = int(x0 - 5000*(-b))
+    # x2 stores the rounded off value of (rcos(theta)+5000sin(theta))
+    x2 = int(x0 - 5000 * (-b))
 
-    # y2 stores the rounded off value of (rsin(theta)-1000cos(theta))
-    y2 = int(y0 - 5000*(a))
+    # y2 stores the rounded off value of (rsin(theta)-5000cos(theta))
+    y2 = int(y0 - 5000 * (a))
 
     #p1 and p2
     p1 = (x1, y1)
@@ -77,7 +77,7 @@ def retorna_angulo_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]) -
     else:
         m = (y2 - y1) / (x2 - x1)
 
-    # com valor de m, calcular angulo em graus
+    # com valor de m, calcular angulo que a reta faz com o eixo das abscissas em graus
     ang = np.arctan(m) * 180. / np.pi
     return ang
 
