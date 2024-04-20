@@ -30,8 +30,18 @@ def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
     #p1 and p2
     p1 = (x1, y1)
     p2 = (x2, y2)
+
     return (p1, p2)
 
+def corrige_par_pontos_tamanho_imagem(p1 : Tuple[int, int], p2 : Tuple[int, int], img_shape : Tuple[int, int]):
+    h, w = img_shape
+    m = coeficiente_angular_dado_par_pontos(p1, p2, True)
+    x1, y1 = p1
+    b = y1 - m * x1
+    k1 = (0, int(np.round(b)))
+    k2 = (w - 1, int(np.round(m*(w - 1) + b)))
+    return k1, k2
+     
 def converte_saida_hough_transform_para_lista_pares_rho_theta(raw_rho_theta_list):
     # a necessidade de fazer essa conversao é porque o output da funcao da transformada é nessa forma:
     # [ [[r0, t0]], [[r1, t1]], ... ,[[rn, tn]] ]
@@ -67,16 +77,26 @@ def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv
     
     return valor_medio, skips
 
-def retorna_angulo_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]) -> float:
+def coeficiente_angular_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int], matematico : bool = True) -> float:
     x1, y1 = p1
     x2, y2 = p2
         
-    m = 0
     if x2 == x1:
-        m = np.inf
-    else:
-        m = (y2 - y1) / (x2 - x1)
+        return np.inf
+    # o plano de coordenadas da imagem tem y positivo para baixo, que é diferente do plano matematico com y positivo para cima
+    if matematico:
+        return (y2 - y1) / (x2 - x1)
+    
+    return (y1 - y2) / (x2 - x1)
 
+def coeficiente_linear_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]):
+    x1, y1 = p1
+    m = coeficiente_angular_dado_par_pontos(p1, p2)
+    c = y1 - m*x1
+    print(f"m = {m}, c = {c}")
+    
+def retorna_angulo_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]) -> float:
+    m = coeficiente_angular_dado_par_pontos(p1, p2, False)
     # com valor de m, calcular angulo que a reta faz com o eixo das abscissas em graus
     ang = np.arctan(m) * 180. / np.pi
     return ang
