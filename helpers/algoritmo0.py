@@ -51,10 +51,8 @@ def algoritmo0(img):
         lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
         # Corrige lista para tamanho da imagem
         lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, img_shape)
-        # Ordena para encontrar o par de pontos (reta) mais abaixo na imagem (maior_y)
-        lista_ordenada_xy = ordena_lista_pares_pontos(lista_pares_pontos_xy, menor_y=False)
         # A partir da reta mais abaixo (maior_y), detecta as que pertencem à mesma linha de ref
-        lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(lista_ordenada_xy)
+        lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(lista_pares_pontos_xy)
         # Ordena os pares de pontos para encontrar a reta mais acima (menor_y) para gerar máscara do objeto
         lista_ordenada_pares_mesma_linha_ref = ordena_lista_pares_pontos(lista_pares_mesma_linha_ref, menor_y=True)
         # Armazena reta mais acima para esta cor
