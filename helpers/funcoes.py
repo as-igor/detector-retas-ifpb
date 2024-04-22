@@ -180,5 +180,12 @@ def aplica_transformada_hough(img, qtd_matches : int):
 def comparar_y_coordenada_xy(c1 : Tuple[int, int], c2 : Tuple[int, int]):
     return abs(c1[1] - c2[1]) <= MAIOR_DISTANCIA_Y_ENTRE_RETAS 
 
-def filtrar_retas_mesma_linha_ref(lista_pares_xy_ordenados : list):
-    pass
+def filtrar_retas_mesma_linha_ref(lista_pares_xy : list):
+    par_pontos_maior_y = encontrar_par_pontos_maior_y(lista_pares_xy)
+    pm1, pm2 = par_pontos_maior_y
+    filtrada = []
+    for par in lista_pares_xy:
+        p1, p2 = par
+        if comparar_y_coordenada_xy(pm1, p1) and comparar_y_coordenada_xy(pm2, p2):
+            filtrada.append(par)
+    return filtrada
