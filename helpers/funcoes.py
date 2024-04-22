@@ -153,7 +153,8 @@ def show_img(imagem, nome_janela : str = None):
         cv2.imshow("imagem" if nome_janela is None else nome_janela, imagem)
 
 def encontrar_par_pontos_maior_y(lista_pares_pontos):
-    pass
+    lista_ordenada_maior_y_asc = ordena_lista_pares_pontos(lista_pares_pontos, menor_y=False)
+    return lista_ordenada_maior_y_asc[-1]
 
 def retorna_mask_linha_referencia(hsv, low, high, nome : str = None):
     mask = cv2.inRange(hsv, low, high)
