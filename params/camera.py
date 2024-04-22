@@ -15,7 +15,7 @@ camera_params = {
   "pan_absolute": 0,
   "tilt_absolute": 0,
   "focus_absolute": 0,
-  "zoom_absolute": 100
+  "zoom_absolute": 100,
 }
 
 comentario_params = {

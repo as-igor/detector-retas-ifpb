@@ -14,5 +14,5 @@ def generate_mask(coeficiente_angular : float, coeficiente_linear : int, img_sha
 if __name__ == "__main__":
     m = 0.017521902377972465
     c = 359
-    k = generate_mask(m, c, 800, 600)
+    k = generate_mask(m, c, (600, 800))
     show_img(k)

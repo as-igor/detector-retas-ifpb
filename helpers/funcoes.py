@@ -49,7 +49,7 @@ def corrige_par_pontos_tamanho_imagem(p1 : Tuple[int, int], p2 : Tuple[int, int]
     k2 = (w - 1, int(np.round(m*(w - 1) + b)))
     return (k1, k2)
      
-def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list : list | None):
+def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list):
     if raw_rho_theta_list is None:
         return None
     # a necessidade de fazer essa conversao é porque o output da funcao da transformada é nessa forma:
@@ -128,7 +128,7 @@ def extrair_maior_y_par_pontos(tupla_par_pontos):
     return maior_y
 
 def get_pares_pontos_ordenados(saida_transformada_hough):
-    lista_pares_rho_theta = converte_saida_hough_transform_para_lista_pares_rho_theta(saida_transformada_hough)
+    lista_pares_rho_theta = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada_hough)
     # a funcao get_xy_coordinates para cada reta detectada pela tranformada e retorna os pares de pontos por onde passa a reta [(x1, y1) (x2, y2)]
     lista_pares_pontos = [(get_xy_coordinates(par)) for par in lista_pares_rho_theta]
     pares_pontos_ordenados = ordena_lista_pares_pontos(lista_pares_pontos, True)
@@ -147,7 +147,7 @@ def retorna_mascara_dada_reta(coeficiente_angular : float, coeficiente_linear : 
 
 def show_img(imagem, nome_janela : str = None):
     while True:
-        key = cv2.waitKey(25)
+        key = cv2.waitKey(2)
         if key & 0xFF == ord('q'):
             break
         cv2.imshow("imagem" if nome_janela is None else nome_janela, imagem)
