@@ -11,15 +11,14 @@ range_linha_ref_verde = [(90,164,255), (90, 202, 255), 'linha_ref_verde']
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_branca]
 
-def run():
-    img = cv2.imread('ultimo_fram.png', cv2.IMREAD_COLOR)
+def run(img):
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     for elemento in lista_ranges_linha_ref:
         low, high, nome = elemento
         mask = cv2.inRange(hsv, low, high)
         mediana = cv2.medianBlur(mask, 21)
         edge = cv2.Canny(mediana, 250, 230, None, 7, True)
-        show_img(edge)
+        cv2.imshow("bordas", edge)
         retas = cv2.HoughLines(edge, 1, np.pi / 180., 150, None, 0, 0)
         if retas is not None:
             print(f"qtd retas para {nome} = {len(retas)}")
@@ -36,10 +35,10 @@ def run():
                 print(f"m={m}, c={c}")
         else:
             print(f"qtd retas para {nome} = 0")
-    cv2.line(img, (0, 423), (799, 431), (255, 0, 255), 1, cv2.LINE_AA)
-    show_img(img)
+    cv2.line(img, (0, 423), (799, 423), (255, 0, 255), 1, cv2.LINE_AA)
+    cv2.imshow("retas", img)
 
 if __name__ == "__main__":
-    # run()
-    img = cv2.imread('ultimo_fram.png', cv2.IMREAD_COLOR)
-    algoritmo0(img)
+    run()
+    # img = cv2.imread('ultimo_frame.png', cv2.IMREAD_COLOR)
+    # algoritmo0(img)

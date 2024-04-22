@@ -1,5 +1,7 @@
 import cv2
 import threading
+from extra.extra import run
+from helpers.funcoes import show_img
 
 class Modulo:
     def __init__(self, server) -> None:
@@ -18,8 +20,16 @@ class Modulo:
             self.camera_update_routine() # checa e faz updates se existirem
             res, image = self.get_camera_frame() # captura frame
             if res: # mostra o frame
+                key = cv2.waitKey(10)
+                if key & 0xFF == ord('q'):
+                    break
                 cv2.imshow("frame", image)
-                cv2.imwrite('ultimo_fram.png', image)
+                cv2.imwrite('ultimo_frame.png', image)
+                run(image)
+                print(30*'#')
+                # cv2.destroyAllWindows()
+
+
             else: # caso erro
                 print("nao foi possivel capturar o frame")
             if cv2.waitKey(5) & 0xFF == ord('q'): # checa finalizacao
