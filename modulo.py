@@ -23,9 +23,10 @@ class Modulo:
                 key = cv2.waitKey(10)
                 if key & 0xFF == ord('q'):
                     break
-                cv2.imshow("frame", image)
-                cv2.imwrite('ultimo_frame.png', image)
-                run(image)
+                # cv2.imshow("frame", image)
+                # cv2.imwrite('ultimo_frame.png', image)
+                imagem_deteccao = run(image)
+                cv2.imshow("imagem_deteccao", imagem_deteccao)
                 print(30*'#')
                 # cv2.destroyAllWindows()
 

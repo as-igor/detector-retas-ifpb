@@ -87,7 +87,7 @@ def run(img):
     # Desenho
     desenha_retas_detectadas_imagem(img, pares_pontos_linhas_ref)
     desenha_retas_detectadas_imagem(img, retas_detectadas_obj)
-    show_img(img, "retas detectadas")
+    return img
 
 if __name__ == "__main__":
     img = cv2.imread('ultimo_fram.png', cv2.IMREAD_COLOR)
