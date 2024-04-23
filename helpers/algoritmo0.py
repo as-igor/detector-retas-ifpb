@@ -24,9 +24,7 @@ def algoritmo0(img):
 
     # Salva frame recebido
     cv2.imwrite("frame_recebido_algoritmo.png", img) 
-    img_height = img.shape[0]
-    img_width = img.shape[1]
-    img_shape =(img_height, img_width)
+    
     # hsv para fazer mascara de cor
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     pares_pontos_menor_y = []
@@ -86,16 +84,4 @@ def algoritmo0(img):
 
     resultado = maior_diferenca_abs_elementos_duas_listas(angulos_linhas_ref, angulos_obj)
     
-    for i, ang in  enumerate(angulos_linhas_ref):
-        print(f"{i + 1}. {ang}")
-    print(f"objeto{10*'#'}")
-    for i, ang in  enumerate(angulos_obj):
-        print(f"{i + 1}. {ang}")
-    print(f"max_diff = {resultado}")
-
-    # Desenho
-    desenha_retas_detectadas_imagem(img, pares_pontos_linhas_ref)
-    desenha_retas_detectadas_imagem(img, retas_detectadas_obj)
-    show_img(img, "retas detectadas")
-
     return resultado
