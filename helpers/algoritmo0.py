@@ -60,10 +60,6 @@ def algoritmo0(img):
         # Armazena retas detectadas para linha de referencia atual
         pares_pontos_linhas_ref.extend(lista_ordenada_pares_mesma_linha_ref)
         
-        # Informa no terminal
-        qtd_retas_detectadas = len(lista_ordenada_pares_mesma_linha_ref)
-        print(f"Foram detectadas {qtd_retas_detectadas} retas para {nome}")
-
     # Caso nenhuma reta tenha sido detectada em algum range de linha de referencia, retorna o codigo respectivo
     qtd_retas_detectadas = len(pares_pontos_linhas_ref)
     if qtd_retas_detectadas <= 0:

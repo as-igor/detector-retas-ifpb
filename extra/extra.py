@@ -3,10 +3,10 @@ import numpy as np
 from helpers.funcoes import *
 from helpers.algoritmo0 import *
 
+#range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 range_linha_ref_branca = [(0,0,135), (179, 15, 255), 'linha_ref_branca']
 range_linha_ref_verde = [(90,164,255), (90, 202, 255), 'linha_ref_verde']
 
-#range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_branca]
@@ -16,7 +16,7 @@ def run(img):
     pares_pontos_menor_y = []
     pares_pontos_linhas_ref = []
 
-    # iterar em cada linha de referencia indicada (o padrao sao duas: branca e verde)
+    # Iterar em cada linha de referencia indicada (o padrao sao duas: branca e verde)
     for ranges_linha_ref in lista_ranges_linha_ref:
         low, high, nome = ranges_linha_ref # limites de cada intervalo de cor
         mask = retorna_mask_linha_referencia(hsv, low, high, nome)
@@ -32,17 +32,23 @@ def run(img):
 
         # Converte para xy
         lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
+        
         # Corrige lista para tamanho da imagem
         lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, retorna_shape_img(img.shape))
+        
         # A partir da reta mais abaixo (maior_y), detecta as que pertencem à mesma linha de ref
         lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(lista_pares_pontos_xy)
+        
         # Ordena os pares de pontos para encontrar a reta mais acima (menor_y) para gerar máscara do objeto
         lista_ordenada_pares_mesma_linha_ref = ordena_lista_pares_pontos(lista_pares_mesma_linha_ref, menor_y=True)
+        
         # Armazena reta mais acima para esta cor
         par_pontos_menor_y = lista_ordenada_pares_mesma_linha_ref[0]
         pares_pontos_menor_y.append(par_pontos_menor_y)
+        
         # Armazena retas detectadas para linha de referencia atual
         pares_pontos_linhas_ref.extend(lista_ordenada_pares_mesma_linha_ref)
+        
         # Informa no terminal
         qtd_retas_detectadas = len(lista_ordenada_pares_mesma_linha_ref)
         print(f"Foram detectadas {qtd_retas_detectadas} retas para {nome}")
@@ -76,13 +82,12 @@ def run(img):
     print(f"objeto{10*'#'}")
     for i, ang in  enumerate(angulos_obj):
         print(f"{i + 1}. {ang}")
-    print(f"diferenca{10*'#'}")
+    print(f"diferenca{10*'#'}\n{resultado}")
 
     # Desenho
     desenha_retas_detectadas_imagem(img, pares_pontos_linhas_ref)
     desenha_retas_detectadas_imagem(img, retas_detectadas_obj)
     show_img(img, "retas detectadas")
-
 
 if __name__ == "__main__":
     img = cv2.imread('ultimo_fram.png', cv2.IMREAD_COLOR)
