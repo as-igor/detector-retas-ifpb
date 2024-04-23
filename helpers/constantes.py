@@ -1,4 +1,4 @@
-from typing import Tuple, List
+from typing import Tuple
 
 PontoXY = Tuple[int, int]
 RetaPontos = Tuple[Tuple[int, int], Tuple[int, int]]
