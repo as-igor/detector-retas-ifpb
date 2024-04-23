@@ -189,3 +189,8 @@ def filtrar_retas_mesma_linha_ref(lista_pares_xy : list):
         if comparar_y_coordenada_xy(pm1, p1) and comparar_y_coordenada_xy(pm2, p2):
             filtrada.append(par)
     return filtrada
+
+def desenha_retas_detectadas_imagem(img, pares_pontos_retas):
+    for par in pares_pontos_retas:
+        p1, p2 = par
+        cv2.line(img, p1, p2, (0, 0, 255), 1, cv2.LINE_AA)
