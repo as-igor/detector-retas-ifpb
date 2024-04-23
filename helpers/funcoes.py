@@ -34,11 +34,12 @@ def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
     return (p1, p2)
 
 def corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy : list, img_shape : Tuple[int, int]):
+    corrigida = []
     for par in lista_pares_pontos_xy:
         p1, p2 = par
-        par = corrige_par_pontos_tamanho_imagem(p1, p2, img_shape)
-    return lista_pares_pontos_xy
-
+        novo_par = corrige_par_pontos_tamanho_imagem(p1, p2, img_shape)
+        corrigida.append(novo_par)
+    return corrigida
 
 def corrige_par_pontos_tamanho_imagem(p1 : Tuple[int, int], p2 : Tuple[int, int], img_shape : Tuple[int, int]):
     h, w = img_shape
