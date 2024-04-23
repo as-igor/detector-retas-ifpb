@@ -1,9 +1,9 @@
 import numpy as np
 import cv2
 from helpers.constantes import *
-from typing import Tuple
+from typing import Tuple, List
 
-def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
+def get_xy_coordinates(r_theta_pair : Tuple[float, float]) -> PontoXY:
     r, theta = r_theta_pair
 
     a = np.cos(theta)
@@ -33,7 +33,7 @@ def get_xy_coordinates(r_theta_pair : Tuple[float, float]):
 
     return (p1, p2)
 
-def corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy : list, img_shape : Tuple[int, int]):
+def corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy : List[RetaPontos], img_shape : Tuple[int, int]):
     corrigida = []
     for par in lista_pares_pontos_xy:
         p1, p2 = par
@@ -41,7 +41,7 @@ def corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy : list, img_
         corrigida.append(novo_par)
     return corrigida
 
-def corrige_par_pontos_tamanho_imagem(p1 : Tuple[int, int], p2 : Tuple[int, int], img_shape : Tuple[int, int]):
+def corrige_par_pontos_tamanho_imagem(p1 : PontoXY, p2 : PontoXY, img_shape : Tuple[int, int]):
     h, w = img_shape
     m = coeficiente_angular_dado_par_pontos(p1, p2, True)
     x1, y1 = p1
@@ -50,14 +50,14 @@ def corrige_par_pontos_tamanho_imagem(p1 : Tuple[int, int], p2 : Tuple[int, int]
     k2 = (w - 1, int(np.round(m*(w - 1) + b)))
     return (k1, k2)
      
-def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list):
+def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list : List[List[List[Tuple[float, float]]]] | None):
     if raw_rho_theta_list is None:
         return None
     # a necessidade de fazer essa conversao é porque o output da funcao da transformada é nessa forma:
     # [ [[r0, t0]], [[r1, t1]], ... ,[[rn, tn]] ]
     return [lista[0] for lista in raw_rho_theta_list]
 
-def retorna_lista_pares_pontos_xy(lista_pares_rho_theta : list):
+def retorna_lista_pares_pontos_xy(lista_pares_rho_theta : List[Tuple[float, float]]):
     return [(get_xy_coordinates(par)) for par in lista_pares_rho_theta]
 
 def mostrar_imagem(nome_janela : str, imagem : cv2.typing.MatLike, em_teste : bool):
@@ -67,7 +67,7 @@ def mostrar_imagem(nome_janela : str, imagem : cv2.typing.MatLike, em_teste : bo
     cv2.imshow(nome_janela, imagem)
     cv2.resizeWindow(nome_janela, 700, 700)
 
-def retornou_codigo_erro(codigo):
+def retornou_codigo_erro(codigo : int):
     codigos_erro = [COD_EXCECAO_ALGORITMO_DETECCAO, COD_NAO_ENCONTROU_RETAS_OBJ, COD_NAO_ENCONTROU_RETAS_REF]
     return codigo in codigos_erro
 
@@ -89,7 +89,7 @@ def valor_medio_coeficiente_angular(algoritmo : callable, tipo : int, frame : cv
     
     return valor_medio, skips
 
-def coeficiente_angular_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int], matematico : bool = True) -> float:
+def coeficiente_angular_dado_par_pontos(p1 : PontoXY, p2 : PontoXY, matematico : bool = True) -> float:
     x1, y1 = p1
     x2, y2 = p2
         
@@ -101,30 +101,44 @@ def coeficiente_angular_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, in
     
     return (y1 - y2) / (x2 - x1)
 
-def dados_reta(p1 : Tuple[int, int], p2 : Tuple[int, int]):
-    x1, y1 = p1
-    m = coeficiente_angular_dado_par_pontos(p1, p2)
+def dados_reta(p1 : PontoXY | RetaPontos, p2 : PontoXY | None = None):
+    if p2 is not None:
+        x1, y1 = p1
+        m = coeficiente_angular_dado_par_pontos(p1, p2)
+    else:
+        c1, c2 = p1
+        x1, y1 = c1
+        m = coeficiente_angular_dado_par_pontos(c1, c2)
+    
     c = y1 - m * x1
     return m, c
-    
-def retorna_angulo_dado_par_pontos(p1 : Tuple[int, int], p2 : Tuple[int, int]) -> float:
+
+def retorna_lista_angulos_par_pontos(lista_pares_pontos : List[RetaPontos]):
+    angulos = []
+    for par in lista_pares_pontos:
+        p1, p2 = par
+        ang = retorna_angulo_dado_par_pontos(p1, p2)
+        angulos.append(ang)
+    return angulos
+
+def retorna_angulo_dado_par_pontos(p1 : PontoXY, p2 : PontoXY) -> float:
     m = coeficiente_angular_dado_par_pontos(p1, p2, False)
     # com valor de m, calcular angulo que a reta faz com o eixo das abscissas em graus
     ang = np.arctan(m) * 180. / np.pi
     return ang
 
-def maior_diferenca_abs_elementos_duas_listas(lista1 : list, lista2 : list):
+def maior_diferenca_abs_elementos_duas_listas(lista1 : List[float], lista2 : List[float]):
     max_diff = -1
     for el1 in lista1:
         for el2 in lista2:
             max_diff = max(max_diff, abs(el1 - el2))
     return max_diff
 
-def extrair_menor_y_par_pontos(tupla_par_pontos):
+def extrair_menor_y_par_pontos(tupla_par_pontos : PontoXY):
     menor_y = min([par[1] for par in tupla_par_pontos])
     return menor_y
 
-def extrair_maior_y_par_pontos(tupla_par_pontos):
+def extrair_maior_y_par_pontos(tupla_par_pontos : PontoXY):
     maior_y = max([par[1] for par in tupla_par_pontos])
     return maior_y
 
@@ -135,10 +149,10 @@ def get_pares_pontos_ordenados(saida_transformada_hough):
     pares_pontos_ordenados = ordena_lista_pares_pontos(lista_pares_pontos, True)
     return pares_pontos_ordenados
 
-def ordena_lista_pares_pontos(lista_pares_pontos : list, menor_y : bool = True):
+def ordena_lista_pares_pontos(lista_pares_pontos : List[RetaPontos], menor_y : bool = True):
     return sorted(lista_pares_pontos, key=extrair_menor_y_par_pontos if menor_y else extrair_maior_y_par_pontos, reverse=False)
 
-def retorna_mascara_dada_reta(coeficiente_angular : float, coeficiente_linear : int, img_shape : Tuple[int, int]):
+def retorna_mascara_dada_reta(coeficiente_angular : float, coeficiente_linear : float, img_shape : Tuple[int, int]):
     img_height, img_width = img_shape
     x_values = np.arange(0, img_width, 1)
     y_values = (coeficiente_angular * x_values + coeficiente_linear).astype('int')
@@ -146,42 +160,46 @@ def retorna_mascara_dada_reta(coeficiente_angular : float, coeficiente_linear : 
     mask = np.where(np.arange(img_height)[:, None] < y_values, 255, 0).astype('uint8')
     return mask
 
-def show_img(imagem, nome_janela : str = None):
+def show_img(imagem : cv2.typing.MatLike, nome_janela : str = None):
     while True:
         key = cv2.waitKey(2)
         if key & 0xFF == ord('q'):
             break
         cv2.imshow("imagem" if nome_janela is None else nome_janela, imagem)
 
-def encontrar_par_pontos_maior_y(lista_pares_pontos):
+def encontrar_par_pontos_maior_y(lista_pares_pontos : List[RetaPontos]):
     lista_ordenada_maior_y_asc = ordena_lista_pares_pontos(lista_pares_pontos, menor_y=False)
     return lista_ordenada_maior_y_asc[-1]
 
-def retorna_mask_linha_referencia(hsv, low, high, nome : str = None):
+def encontrar_par_pontos_menor_y(lista_pares_pontos : List[RetaPontos]):
+    lista_ordenada_menor_y_asc = ordena_lista_pares_pontos(lista_pares_pontos, menor_y=True)
+    return lista_ordenada_menor_y_asc[0]
+
+def retorna_mask_linha_referencia(hsv : cv2.typing.MatLike, low : Tuple[int, int, int], high : Tuple[int, int, int], nome : str = None) -> cv2.typing.MatLike:
     mask = cv2.inRange(hsv, low, high)
     nome = 'mask' if nome is None else 'mask ' + nome
     # show_img(mask, nome)
     return mask
 
-def retorna_imagem_filtrada_mediana(img, nome : str = None):
+def retorna_imagem_filtrada_mediana(img : cv2.typing.MatLike, nome : str = None) -> cv2.typing.MatLike:
     mediana = cv2.medianBlur(img, 21)
     nome = 'filtro' if nome is None else 'filtro ' + nome
     # show_img(mediana, nome)
     return mediana
 
-def retorna_bordas(img, nome : str = None):
+def retorna_bordas(img : cv2.typing.MatLike, nome : str = None) -> cv2.typing.MatLike:
     edge = cv2.Canny(img, 250, 230, None, 7, True)
     nome = 'borda' if nome is None else 'borda ' + nome
     # show_img(edge, nome)
     return edge
 
-def aplica_transformada_hough(img, qtd_matches : int):
+def aplica_transformada_hough(img : cv2.typing.MatLike, qtd_matches : int):
     return cv2.HoughLines(img, 1, np.pi / 180., qtd_matches, None, 0, 0)
 
-def comparar_y_coordenada_xy(c1 : Tuple[int, int], c2 : Tuple[int, int]):
+def comparar_y_coordenada_xy(c1 : PontoXY, c2 : PontoXY):
     return abs(c1[1] - c2[1]) <= MAIOR_DISTANCIA_Y_ENTRE_RETAS 
 
-def filtrar_retas_mesma_linha_ref(lista_pares_xy : list):
+def filtrar_retas_mesma_linha_ref(lista_pares_xy : List[RetaPontos]) -> List[RetaPontos]:
     par_pontos_maior_y = encontrar_par_pontos_maior_y(lista_pares_xy)
     pm1, pm2 = par_pontos_maior_y
     filtrada = []
@@ -191,7 +209,52 @@ def filtrar_retas_mesma_linha_ref(lista_pares_xy : list):
             filtrada.append(par)
     return filtrada
 
-def desenha_retas_detectadas_imagem(img, pares_pontos_retas):
+def desenha_retas_detectadas_imagem(img : cv2.typing.MatLike, pares_pontos_retas : List[RetaPontos]):
     for par in pares_pontos_retas:
         p1, p2 = par
         cv2.line(img, p1, p2, (0, 0, 255), 1, cv2.LINE_AA)
+
+def retorna_qtd_matches(nome : str):
+    return MATCHES_DETECTAR_RETA.get(nome, VALOR_DEFAULT_MATCHES)
+
+def retorna_shape_img(img_shape : cv2.typing.MatShape):
+    return (img_shape[0], img_shape[1])
+
+def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_y : List[RetaPontos]):
+    # Aqui 'reta' quer dizer pares de pontos (x1, y1), (x2, y2)
+    reta_mais_acima_imagem = encontrar_par_pontos_menor_y(pares_pontos_menor_y)
+    coef_angular, coef_linear = dados_reta(reta_mais_acima_imagem[0], reta_mais_acima_imagem[1])
+    
+    # Obtém a máscara para deixar apenas o objeto na imagem
+    mascara_deteccao_objeto = retorna_mascara_dada_reta(coef_angular, coef_linear, retorna_shape_img(img.shape))
+    img_obj = cv2.bitwise_and(img, img, mask=mascara_deteccao_objeto)
+    return img_obj
+
+def deteccao_retas_objeto(img : cv2.typing.MatLike):
+    # Imagem gray para trabalhar com imagem em um canal
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    
+    # Filtro mediana na imagem
+    filtrada = cv2.medianBlur(gray, 9)
+    
+    # Otsu's thresholding depois de filtro
+    _, th = cv2.threshold(filtrada, 0, 255, cv2.THRESH_BINARY+cv2.THRESH_OTSU)
+    
+    #Deteccao de bordas
+    bordas_obj = retorna_bordas(th, 'obj')
+    
+    # Transformada de Hough para deteccao de retas
+    saida_transformada = aplica_transformada_hough(bordas_obj, retorna_qtd_matches('obj'))
+    saida_tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada)
+    
+    # Checa se foi detectada alguma reta
+    if saida_tratada is None:
+        return None
+    
+    # Converte para xy
+    lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
+    
+    # Corrige lista para tamanho da imagem
+    lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, retorna_shape_img(img.shape))
+
+    return lista_pares_pontos_xy
