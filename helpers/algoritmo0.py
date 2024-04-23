@@ -14,23 +14,20 @@ lista_ranges_linha_ref = [range_linha_ref_branca]
 def algoritmo0(img):
 
     # 1. Encontrar os pontos das retas das linhas referencia
-    # 2. Converter os pontos para pontos da imagem (coordenada y)
-    # 3. Iterar em loop por todos os pontos  e ver quais que são da mesma linha de ref. (não ultrapassam MAIOR_DISTANCIA_Y_ENTRE_RETAS)
-    # 4. Encontrar angulos das retas
-    # 5. Encontrar a reta com menor y (estara mais acima na imagem)
-    # 6. Criar uma mascara com base nesta reta, acima dela, aparece, abaixo não (para objeto)
-    # 7. Rodar a deteccao de reta no objeto
-    # 8. Comparar angulo da reta do objeto com angulo obtido pelas retas
-
-    # Salva frame recebido
-    cv2.imwrite("frame_recebido_algoritmo.png", img) 
+    # 2. Converter os pontos para pontos da imagem (xy sendo coordenadas da imagem)
+    # 3. Iterar em loop por todos os pontos e juntar os da mesma linha de ref. (não ultrapassam MAIOR_DISTANCIA_Y_ENTRE_RETAS)
+    # 4. Encontrar a reta com menor y (estara mais acima na imagem)
+    # 5. Criar uma mascara com base nesta reta, acima dela, aparece, abaixo não (para objeto)
+    # 6. Rodar a deteccao de reta no objeto
+    # 7. Encontrar angulos de todas as retas
+    # 8. Comparar angulo das retas do objeto com angulo obtido pelas retas das linhas de referencia
     
-    # hsv para fazer mascara de cor
+    # Hsv para fazer mascara de cor
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     pares_pontos_menor_y = []
     pares_pontos_linhas_ref = []
 
-    # iterar em cada linha de referencia indicada (o padrao sao duas: branca e verde)
+    # Iterar em cada linha de referencia indicada (o padrao sao duas: branca e verde)
     for ranges_linha_ref in lista_ranges_linha_ref:
         low, high, nome = ranges_linha_ref # limites de cada intervalo de cor
         mask = retorna_mask_linha_referencia(hsv, low, high, nome)
@@ -39,24 +36,30 @@ def algoritmo0(img):
         saida_transformada = aplica_transformada_hough(borda, retorna_qtd_matches(nome))
         saida_tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada)
         
-        # caso em que nenhuma reta é detectada
+        # Caso em que nenhuma reta é detectada
         if saida_tratada is None:
             print(f"Não foram detectadas retas para {nome}")
             continue
 
         # Converte para xy
         lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
+        
         # Corrige lista para tamanho da imagem
         lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, retorna_shape_img(img.shape))
+        
         # A partir da reta mais abaixo (maior_y), detecta as que pertencem à mesma linha de ref
         lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(lista_pares_pontos_xy)
+        
         # Ordena os pares de pontos para encontrar a reta mais acima (menor_y) para gerar máscara do objeto
         lista_ordenada_pares_mesma_linha_ref = ordena_lista_pares_pontos(lista_pares_mesma_linha_ref, menor_y=True)
+        
         # Armazena reta mais acima para esta cor
         par_pontos_menor_y = lista_ordenada_pares_mesma_linha_ref[0]
         pares_pontos_menor_y.append(par_pontos_menor_y)
+        
         # Armazena retas detectadas para linha de referencia atual
         pares_pontos_linhas_ref.extend(lista_ordenada_pares_mesma_linha_ref)
+        
         # Informa no terminal
         qtd_retas_detectadas = len(lista_ordenada_pares_mesma_linha_ref)
         print(f"Foram detectadas {qtd_retas_detectadas} retas para {nome}")
@@ -74,7 +77,7 @@ def algoritmo0(img):
         print('Não foram encontradas retas para o objeto')
         return COD_NAO_ENCONTROU_RETAS_OBJ
 
-    # Fim deteccao objeto
+    # Fim deteccao objeto e inicio da comparacao de angulos
         
     # Angulos retas linhas ref
     angulos_linhas_ref = retorna_lista_angulos_par_pontos(pares_pontos_linhas_ref)
@@ -82,6 +85,7 @@ def algoritmo0(img):
     # Angulos retas obj
     angulos_obj = retorna_lista_angulos_par_pontos(retas_detectadas_obj)
 
+    # Maior diferenca entre angulos
     resultado = maior_diferenca_abs_elementos_duas_listas(angulos_linhas_ref, angulos_obj)
     
     return resultado
