@@ -59,7 +59,7 @@ A partir daqui, cada método adicionado é um tipo de algoritmo.
 
 ## Classe Modulo
 
-Possui dois métodos principais: **start** e **rotina**, além de dois métodos auxiliares para a rotina da câmera. 
+Possui dois métodos principais: **start** e **rotina**, além de dois métodos auxiliares para a rotina da câmera.
 
 - `__init__(server)`: Construtor da classe. Recebe uma instância da classe `Server` como parâmetro e inicializa os atributos `camera` e `server`.
 
