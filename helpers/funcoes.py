@@ -231,6 +231,23 @@ def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_
     return img_obj
 
 def deteccao_retas_objeto(img : cv2.typing.MatLike):
+    """
+    Detecta retas em um objeto na imagem fornecida.
+
+    Esta função processa uma imagem para identificar e retornar as retas nas bordas do objeto de interesse. O processo inclui a conversão da imagem para escala de cinza, aplicação de um filtro mediano, thresholding de Otsu, detecção de bordas usando o algoritmo de Canny, e finalmente, a aplicação da Transformada de Hough para identificar as retas.
+
+    Parâmetros:
+    - img (cv2.typing.MatLike): A imagem de entrada na qual a detecção de retas será realizada.
+
+    Retorna:
+    - List[RetaPontos] | None: Uma lista de pares de pontos (x1, y1), (x2, y2) que representam as retas detectadas. Retorna None se nenhuma reta for detectada.
+
+    Considerações:
+    - A imagem de entrada deve ser uma imagem colorida.
+    - A função retorna as retas em coordenadas de imagem, onde o ponto (0,0) está no canto superior esquerdo.
+    - O processo de detecção de retas é sensível aos parâmetros utilizados no filtro mediano, thresholding de Otsu e na Transformada de Hough. Ajustes nesses parâmetros podem ser necessários para obter resultados ótimos.
+    """
+    
     # Imagem gray para trabalhar com imagem em um canal
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
     
