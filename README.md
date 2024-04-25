@@ -33,7 +33,11 @@ Possui os métodos de configuração e os métodos de captura, além dos método
 
 ## Classe Config
 
-Responsável por setar os paramêtros indicados no argumento *params_array* que é uma lista de dicionários que contém alguns parâmetros. Geralmente são os presentes em *params/camera* e *params/paths*. Cada par chave-valor do dicionário se torna um par atributo-valor da classe.
+Responsável por armazenar e gerenciar os parâmetros de configuração da câmera. Recebe um array de dicionários `params_array` contendo os parâmetros a serem definidos como atributos da classe.
+
+- `__init__(params_array)`: Construtor da classe. Recebe um array de dicionários `params_array` e chama o método `lista_ordenada_parametros()` para cada dicionário. Em seguida, define cada par chave-valor como um atributo da classe.
+
+- `lista_ordenada_parametros(dicionario)`: Método auxiliar que recebe um dicionário `dicionario` e retorna uma lista de tuplas contendo os pares chave-valor ordenados. Os parâmetros que possuem as palavras 'auto' ou 'automatic' em suas chaves são colocados no início da lista, seguidos pelos demais parâmetros.
 
 ## Classe Capture
 
@@ -55,11 +59,43 @@ A partir daqui, cada método adicionado é um tipo de algoritmo.
 
 ## Classe Modulo
 
-Possui dois métodos principais: **start** e **rotina** e dois métodos auxiliares para a rotina da câmera. O método **start** é chamado para a execução do módulo, ele cria uma thread para rodar o servidor e chama a rotina principal para rodar indefinidamente. Quando a execução é cancelada, o programa finaliza com `exit(0)`.
+Possui dois métodos principais: **start** e **rotina**, além de dois métodos auxiliares para a rotina da câmera.
 
-## Como executar ?
+- `__init__(server)`: Construtor da classe. Recebe uma instância da classe `Server` como parâmetro e inicializa os atributos `camera` e `server`.
+
+- `start()`: Método chamado para a execução do módulo. Cria uma thread para rodar o servidor e chama a rotina principal `rotina()` para rodar indefinidamente.
+
+- `rotina()`: Método principal que executa a rotina da câmera. Dentro de um loop infinito, chama os métodos `camera_update_routine()` para verificar e aplicar atualizações na câmera, e `get_camera_frame()` para capturar um frame. Exibe o frame capturado em uma janela chamada "frame" e o salva em um arquivo chamado 'ultimo_fram.png'. Caso ocorra um erro na captura do frame, exibe uma mensagem de erro. O loop é interrompido quando a tecla 'q' é pressionada.
+
+- `camera_update_routine()`: Método auxiliar que verifica se há atualizações disponíveis para a câmera através do método `check_update()` da instância `camera`. Se houver atualizações, chama o método `execute_update()` da instância `camera` para aplicá-las. Exibe mensagens indicando o sucesso ou falha da atualização.
+
+- `get_camera_frame()`: Método auxiliar que captura um frame da câmera. Verifica se a câmera está aberta usando o método `isOpened()` da instância `camera`. Se estiver aberta, chama o método `read()` da instância `camera` para capturar um frame. Retorna uma tupla contendo um valor booleano indicando o sucesso da captura e o frame capturado. Caso ocorra um erro na captura, retorna `False` e `None`.
+
+Quando a execução é cancelada, o programa finaliza com `exit(0)`.
+
+## Estrutura do Projeto
+
+- `camera.py`: Classe principal da câmera (interface com o *hardware*).
+- `server.py`: Classe do servidor Flask.
+- `algoritmo.py`: Classe base para os algoritmos.
+- `algoritmo0.py`: Implementação do algoritmo zero.
+- `modulo.py`: Classe do módulo principal (módulo da câmera propriamente dito).
+- `config.py`: Classe de configuração.
+- `capture.py`: Classe de captura de vídeo.
+- `cria_arquivo.py`: Script para criar arquivos de configuração.
+- `cliente_leitura_modbus.py`: Cliente para leitura Modbus.
+- `constantes.py`: Constantes utilizadas no projeto.
+- `funcoes.py`: Funções auxiliares.
+- `main.py`: Ponto de entrada do programa.
+- `params/`: Diretório contendo arquivos de parâmetros.
+- `static/`: Diretório contendo arquivos estáticos (CSS, JS).
+- `templates/`: Diretório contendo templates HTML.
+
+## Como executar?
 
 1. Conectar o seu hardware de vídeo
 2. Executar o script `cria_arquivo.py` que está na pasta *helpers*
 3. Verificar se o *path* no arquivo *params/paths.py* está correto
 4. `python3 main.py`
+
+O servidor será iniciado e você poderá acessar a interface web em `http://localhost:5000`.
