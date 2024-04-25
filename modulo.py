@@ -24,7 +24,7 @@ class Modulo:
                 if key & 0xFF == ord('q'):
                     break
                 # cv2.imshow("frame", image)
-                # cv2.imwrite('ultimo_frame.png', image)
+                cv2.imwrite('ultimo_frame.png', image)
                 imagem_deteccao = run(image)
                 cv2.imshow("imagem_deteccao", imagem_deteccao)
                 print(30*'#')

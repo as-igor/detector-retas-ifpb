@@ -470,7 +470,7 @@ def retorna_bordas(img : cv2.typing.MatLike, nome : str = None) -> cv2.typing.Ma
     """
     edge = cv2.Canny(img, 250, 230, None, 7, True)
     nome = 'borda' if nome is None else 'borda ' + nome
-    show_img(edge, nome)
+    # show_img(edge, nome)
     return edge
 
 def aplica_transformada_hough(img : cv2.typing.MatLike, qtd_matches : int):
@@ -484,7 +484,7 @@ def aplica_transformada_hough(img : cv2.typing.MatLike, qtd_matches : int):
     Retorna:
     - Resultado da transformada de Hough.
     """
-    return cv2.HoughLines(img, 1, np.pi / 360., qtd_matches, None, 0, 0)
+    return cv2.HoughLines(img, 1, np.pi / (180 * FRACAO_GRAU), qtd_matches, None, 0, 0)
 
 def comparar_y_coordenada_xy(c1: PontoXY, c2: PontoXY):
     """
