@@ -80,7 +80,7 @@ def corrige_par_pontos_tamanho_imagem(p1 : PontoXY, p2 : PontoXY, img_shape : Tu
     k2 = (w - 1, int(np.round(m*(w - 1) + b)))
     return (k1, k2)
      
-def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list : List[List[List[Tuple[float, float]]]] | None):
+def converte_saida_transformada_hough_para_lista_pares_rho_theta(raw_rho_theta_list : List[List[List[Tuple[float, float]]]]):
     """
     Converte a saída da transformada de Hough para uma lista de pares (rho, theta).
 
@@ -224,7 +224,7 @@ def coeficiente_angular_dado_par_pontos(p1 : PontoXY, p2 : PontoXY, matematico :
     
     return (y1 - y2) / (x2 - x1)
 
-def dados_reta(p1 : PontoXY | RetaPontos, p2 : PontoXY | None = None):
+def dados_reta(p1 : PontoXY, p2 : PontoXY):
     """
     Calcula o coeficiente angular e linear de uma reta dada por dois pontos ou um par de pontos.
 
@@ -470,7 +470,7 @@ def retorna_bordas(img : cv2.typing.MatLike, nome : str = None) -> cv2.typing.Ma
     """
     edge = cv2.Canny(img, 250, 230, None, 7, True)
     nome = 'borda' if nome is None else 'borda ' + nome
-    # show_img(edge, nome)
+    show_img(edge, nome)
     return edge
 
 def aplica_transformada_hough(img : cv2.typing.MatLike, qtd_matches : int):
@@ -484,7 +484,7 @@ def aplica_transformada_hough(img : cv2.typing.MatLike, qtd_matches : int):
     Retorna:
     - Resultado da transformada de Hough.
     """
-    return cv2.HoughLines(img, 1, np.pi / 180., qtd_matches, None, 0, 0)
+    return cv2.HoughLines(img, 1, np.pi / 360., qtd_matches, None, 0, 0)
 
 def comparar_y_coordenada_xy(c1: PontoXY, c2: PontoXY):
     """

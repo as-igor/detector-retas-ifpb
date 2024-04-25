@@ -11,9 +11,9 @@ PATH_ULTIMA_CONFIGURACAO_PARAMETROS_CAMERA = 'params/ultima_config_camera.json'
 MAIOR_DISTANCIA_Y_ENTRE_RETAS = 20
 
 MATCHES_DETECTAR_RETA = {
-    'linha_ref_branca': 150,
-    'linha_ref_verde': 180,
-    'obj': 170
+    'linha_ref_branca': 220,
+    'linha_ref_verde': 200,
+    'obj': 200
 }
 
 VALOR_DEFAULT_MATCHES = 150
