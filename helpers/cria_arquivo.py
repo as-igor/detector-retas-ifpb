@@ -55,7 +55,7 @@ def extrair_parametros(arquivo_entrada, arquivo_saida):
             valor = elemento['valor']
             comentario = elemento['comentario'].strip()
             f.write(f'\t"{chave}": "{comentario}",\n')
-        f.write(f'\t\"path\": \"/dev/video0\",\n')
+        f.write(f'\t\"path\": \"/dev/video2\",\n')
         f.write("}\n")
 
 def extract_actual_value(input_string, name):
@@ -67,7 +67,7 @@ def extract_actual_value(input_string, name):
     :return: O valor atual do parâmetro ou None se não for encontrado.
     """
     # Usa uma expressão regular para encontrar o valor
-    pattern = f'{name}=(\S+)'
+    pattern = rf'{name}=(\S+)'
     match = re.search(pattern, input_string)
 
     if match:
@@ -94,7 +94,7 @@ if __name__ == "__main__":
     """
     Executa a função principal se este módulo for executado como script.
     """
-    path = '/dev/video0'
+    path = '/dev/video2'
     saida_comando = 'helpers_test.txt'
     path_arquivo_python_formato_dict = "params/camera.py"
 

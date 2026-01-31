@@ -4,9 +4,8 @@ from helpers.funcoes import *
 from helpers.algoritmo0 import *
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
-range_linha_ref_branca = [(45,0,215), (179, 15, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(58,33,158), (91, 255, 218), 'linha_ref_verde']
-mancha = [(86,136,40), (98, 255, 190)]
+range_linha_ref_branca = [(0,0,118), (179, 59, 255), 'linha_ref_branca']
+range_linha_ref_verde = [(55,29,73), (101, 142, 188), 'linha_ref_verde']
 
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_verde, range_linha_ref_branca]
@@ -60,10 +59,6 @@ def run(img):
     
     # A partir daqui inicia-se a detecção das retas do objeto
     img_obj = prepara_imagem_deteccao_objeto(img, pares_pontos_menor_y)
-    # mask_mancha = ~retorna_mask_linha_referencia(hsv, mancha[0], mancha[1], 'mancha')
-    # img_obj = cv2.bitwise_and(img_obj, img_obj, mask=mask_mancha)
-    # show_img(mask_mancha)
-    # show_img(img_obj)
     retas_detectadas_obj = deteccao_retas_objeto(img_obj)
     
     if retas_detectadas_obj is None:

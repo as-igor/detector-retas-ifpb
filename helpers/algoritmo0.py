@@ -5,8 +5,8 @@ from helpers.funcoes import *
 
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
-range_linha_ref_branca = [(0,0,135), (179, 15, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(63,76,140), (85, 190, 225), 'linha_ref_verde']
+range_linha_ref_branca = [(0,0,118), (179, 59, 255), 'linha_ref_branca']
+range_linha_ref_verde = [(55,29,73), (101, 142, 188), 'linha_ref_verde']
 
 
 lista_ranges_linha_ref = [range_linha_ref_branca]
