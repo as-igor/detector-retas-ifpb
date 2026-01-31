@@ -5,8 +5,8 @@ from helpers.algoritmo0 import *
 from helpers.instrumentation import DebugRecorder, Profiler
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
-range_linha_ref_branca = [(0,0,118), (179, 59, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(55,29,73), (101, 142, 188), 'linha_ref_verde']
+range_linha_ref_branca = [(15,0,30), (36, 226, 218), 'linha_ref_branca']
+range_linha_ref_verde = [(42,39,41), (91, 255, 111), 'linha_ref_verde']
 
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_verde, range_linha_ref_branca]
