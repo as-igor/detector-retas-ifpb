@@ -1,8 +1,9 @@
+from typing import Optional
 import cv2
 import numpy as np
 from helpers.funcoes import *
 from helpers.algoritmo0 import *
-from helpers.instrumentation import DebugRecorder, Profiler
+from helpers.instrumentation import BenchmarkStats, DebugRecorder, Profiler
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 range_linha_ref_branca = [(15,0,30), (36, 226, 218), 'linha_ref_branca']
@@ -21,7 +22,7 @@ def _hough_overlay_pairs(img_shape, nome, edge_img):
     pares_xy = corrige_lista_pares_pontos_tamanho_imagem(pares_xy, retorna_shape_img(img_shape))
     return pares_xy
 
-def run(img, *, doc: bool = False, recorder: DebugRecorder | None = None,
+def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, recorder: DebugRecorder | None = None,
         profiler: Profiler | None = None, verbose: bool = True):
     """Executa o pipeline de detecção.
 
@@ -138,6 +139,7 @@ def run(img, *, doc: bool = False, recorder: DebugRecorder | None = None,
 
         # Se não achou retas de referência
         if len(pares_pontos_linhas_ref) <= 0:
+            if stats: stats.mark_ref_fail()
             return COD_NAO_ENCONTROU_RETAS_REF
 
         # ===== Objeto =====
@@ -147,7 +149,7 @@ def run(img, *, doc: bool = False, recorder: DebugRecorder | None = None,
             recorder.save_image('obj_05_preparacao', img_obj, tag='A')
 
         with profiler.measure('obj/6_deteccao_retas'):
-            retas_detectadas_obj = deteccao_retas_objeto(img_obj)
+            retas_detectadas_obj = deteccao_retas_objeto(img_obj, profiler=profiler)
 
         if retas_detectadas_obj is None:
             if verbose:
@@ -155,6 +157,7 @@ def run(img, *, doc: bool = False, recorder: DebugRecorder | None = None,
             if doc:
                 recorder.save_image('obj_06_deteccao_retas', img_obj, tag='A')
                 recorder.save_image('obj_06_deteccao_retas', img_obj, tag='B')
+            if stats: stats.mark_obj_fail()
             return COD_NAO_ENCONTROU_RETAS_OBJ
 
         if doc:
@@ -200,6 +203,8 @@ def run(img, *, doc: bool = False, recorder: DebugRecorder | None = None,
             txt.append(f'Diferença absoluta máxima: {resultado}')
             recorder.save_text('final_07_resultado', '\n'.join(txt), tag='numerico')
 
+        if stats:
+            stats.mark_success()
         return img
 
 if __name__ == "__main__":

@@ -4,6 +4,13 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from time import perf_counter_ns
 
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Dict
+import json
+import time
+
 import cv2
 import numpy as np
 
@@ -189,3 +196,84 @@ class _NoopProfiler:
 
     def add_ns(self, name: str, ns: int) -> None:
         return
+
+@dataclass
+class BenchmarkStats:
+    """
+    Coleta estatísticas de robustez do pipeline durante o benchmark.
+
+    Objetivo:
+    - Medir a "taxa de sucesso" (pipeline completo) e os motivos de encerramento intermediário,
+      complementando a avaliação de desempenho (tempo).
+
+    Métricas principais:
+    - frames_total: número de frames efetivamente processados pelo pipeline.
+    - frames_sucesso: número de frames em que o pipeline atingiu o fim (resultado calculado).
+    - falha_ref: número de frames em que não foi possível detectar retas de referência.
+    - falha_obj: número de frames em que não foi possível detectar retas do objeto (após ref ok).
+
+    Observações:
+    - Os contadores devem ser atualizados SEM prints por frame, para não poluir a medição.
+    - Para trabalhos acadêmicos, é recomendável reportar as taxas (percentuais) além dos totais.
+    """
+    frames_total: int = 0
+    frames_sucesso: int = 0
+    falha_ref: int = 0
+    falha_obj: int = 0
+
+    # Extra: contadores opcionais para enriquecer a análise
+    frames_ref_ok: int = 0  # chegou ao ponto pós-referência (isto é, referência foi detectada)
+    frames_obj_ok: int = 0  # chegou ao ponto pós-objeto (objeto detectado; antes de cálculo final)
+
+    # Meta-informação útil para rastreabilidade do experimento
+    meta: Dict[str, Any] = field(default_factory=dict)
+
+    def mark_ref_fail(self) -> None:
+        self.frames_total += 1
+        self.falha_ref += 1
+
+    def mark_obj_fail(self) -> None:
+        self.frames_total += 1
+        self.frames_ref_ok += 1
+        self.falha_obj += 1
+
+    def mark_success(self) -> None:
+        self.frames_total += 1
+        self.frames_ref_ok += 1
+        self.frames_obj_ok += 1
+        self.frames_sucesso += 1
+
+    def summary(self) -> Dict[str, Any]:
+        """
+        Retorna um resumo com contagens e percentuais.
+
+        Percentuais são calculados sobre frames_total (quando frames_total > 0).
+        """
+        total = self.frames_total
+
+        def pct(x: int) -> float:
+            return (100.0 * x / total) if total > 0 else 0.0
+
+        return {
+            "frames_total": total,
+            "frames_sucesso": self.frames_sucesso,
+            "falha_ref": self.falha_ref,
+            "falha_obj": self.falha_obj,
+            "frames_ref_ok": self.frames_ref_ok,
+            "frames_obj_ok": self.frames_obj_ok,
+            "taxa_sucesso_%": pct(self.frames_sucesso),
+            "taxa_falha_ref_%": pct(self.falha_ref),
+            "taxa_falha_obj_%": pct(self.falha_obj),
+            "taxa_ref_ok_%": pct(self.frames_ref_ok),
+            "taxa_obj_ok_%": pct(self.frames_obj_ok),
+            "meta": dict(self.meta),
+        }
+
+    def save_json(self, filepath: str) -> None:
+        """
+        Salva o resumo em JSON (uma única escrita ao final do benchmark).
+        """
+        payload = self.summary()
+        payload["generated_at_unix_ns"] = time.time_ns()
+        with open(filepath, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)

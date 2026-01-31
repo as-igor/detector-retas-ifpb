@@ -583,7 +583,7 @@ def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_
     img_obj = cv2.bitwise_and(img, img, mask=mascara_deteccao_objeto)
     return img_obj
 
-def deteccao_retas_objeto(img : cv2.typing.MatLike):
+def deteccao_retas_objeto(img: cv2.typing.MatLike, profiler=None):
     """
     Detecta retas em um objeto na imagem fornecida.
 
@@ -591,6 +591,8 @@ def deteccao_retas_objeto(img : cv2.typing.MatLike):
 
     Parâmetros:
     - img (cv2.typing.MatLike): A imagem de entrada na qual a detecção de retas será realizada.
+    - profiler (opcional): Objeto de instrumentação para benchmark. Espera-se que implemente
+      métodos como `start(label: str)` e `stop(label: str)`. Se None, não mede tempos.
 
     Retorna:
     - List[RetaPontos] | None: Uma lista de pares de pontos (x1, y1), (x2, y2) que representam as retas detectadas. Retorna None se nenhuma reta for detectada.
@@ -600,31 +602,58 @@ def deteccao_retas_objeto(img : cv2.typing.MatLike):
     - A função retorna as retas em coordenadas de imagem, onde o ponto (0,0) está no canto superior esquerdo.
     - O processo de detecçao de retas é sensível aos parâmetros utilizados no filtro mediano, thresholding de Otsu e na Transformada de Hough. Ajustes nesses parâmetros podem ser necessários para obter resultados ótimos.
     """
-    
+
     # Imagem gray para trabalhar com imagem em um canal
+    if profiler is not None:
+        profiler.start("objeto.cvtColor_bgr2gray")
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    
+    if profiler is not None:
+        profiler.stop("objeto.cvtColor_bgr2gray")
+
     # Filtro mediana na imagem
+    if profiler is not None:
+        profiler.start("objeto.median_blur")
     filtrada = cv2.medianBlur(gray, 9)
-    
+    if profiler is not None:
+        profiler.stop("objeto.median_blur")
+
     # Otsu's thresholding depois de filtro
-    _, th = cv2.threshold(filtrada, 0, 255, cv2.THRESH_BINARY+cv2.THRESH_OTSU)
-    
+    if profiler is not None:
+        profiler.start("objeto.otsu_threshold")
+    _, th = cv2.threshold(filtrada, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    if profiler is not None:
+        profiler.stop("objeto.otsu_threshold")
+
     #Deteccao de bordas
+    if profiler is not None:
+        profiler.start("objeto.canny_bordas")
     bordas_obj = retorna_bordas(th, 'obj')
-    
+    if profiler is not None:
+        profiler.stop("objeto.canny_bordas")
+
     # Transformada de Hough para deteccao de retas
+    if profiler is not None:
+        profiler.start("objeto.hough_transform")
     saida_transformada = aplica_transformada_hough(bordas_obj, retorna_qtd_matches('obj'))
     saida_tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada)
-    
+    if profiler is not None:
+        profiler.stop("objeto.hough_transform")
+
     # Checa se foi detectada alguma reta
     if saida_tratada is None:
         return None
-    
+
     # Converte para xy
+    if profiler is not None:
+        profiler.start("objeto.posprocess_xy")
     lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
-    
+
     # Corrige lista para tamanho da imagem
-    lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, retorna_shape_img(img.shape))
+    lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(
+        lista_pares_pontos_xy,
+        retorna_shape_img(img.shape)
+    )
+    if profiler is not None:
+        profiler.stop("objeto.posprocess_xy")
 
     return lista_pares_pontos_xy
