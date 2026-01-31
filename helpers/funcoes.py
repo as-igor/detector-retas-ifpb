@@ -533,7 +533,7 @@ def desenha_retas_detectadas_imagem(img : cv2.typing.MatLike, pares_pontos_retas
     """
     for par in pares_pontos_retas:
         p1, p2 = par
-        cv2.line(img, p1, p2, (0, 0, 255), 1, cv2.LINE_AA)
+        cv2.line(img, p1, p2, (255, 0, 0), 1, cv2.LINE_AA)
 
 def retorna_qtd_matches(nome : str):
     """
