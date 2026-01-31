@@ -1,0 +1,191 @@
+import json
+import os
+from dataclasses import dataclass, field
+from datetime import datetime
+from time import perf_counter_ns
+
+import cv2
+import numpy as np
+
+
+def now_id() -> str:
+    """Timestamp compacto (YYYYmmdd_HHMMSS) para nomear execuções."""
+    return datetime.now().strftime('%Y%m%d_%H%M%S')
+
+
+def ensure_dir(path: str) -> None:
+    os.makedirs(path, exist_ok=True)
+
+def ensure_uint8(img):
+    """Converte img (mono/BGR) para uint8 gravável via cv2.imwrite.
+
+    - bool -> {0,255}
+    - float -> escala se max<=1, caso contrário clampa em [0,255]
+    - int -> clampa em [0,255]
+    """
+    arr = np.asarray(img)
+
+    if arr.dtype == np.bool_:
+        arr = arr.astype(np.uint8) * 255
+        return arr
+
+    if arr.dtype == np.uint8:
+        return arr
+
+    # Float (0..1) ou (0..255)
+    if np.issubdtype(arr.dtype, np.floating):
+        finite = arr[np.isfinite(arr)]
+        maxv = float(finite.max()) if finite.size else 0.0
+        if maxv <= 1.0:
+            arr = arr * 255.0
+        arr = np.clip(arr, 0.0, 255.0).astype(np.uint8)
+        return arr
+
+    # Inteiros
+    if np.issubdtype(arr.dtype, np.integer):
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+        return arr
+
+    # Fallback
+    arr = np.clip(arr, 0, 255).astype(np.uint8)
+    return arr
+
+
+def ensure_bgr(img):
+    arr = ensure_uint8(img)
+    if arr.ndim == 2:
+        return cv2.cvtColor(arr, cv2.COLOR_GRAY2BGR)
+    return arr
+
+
+def _safe_name(s: str) -> str:
+    return ''.join(c if c.isalnum() or c in ('-', '_') else '_' for c in s)
+
+
+@dataclass
+class DebugRecorder:
+    """Salva artefatos do pipeline (imagens, texto) para documentação.
+
+    Use `enabled=False` para praticamente zerar o custo no caminho normal.
+    """
+
+    enabled: bool = False
+    root_dir: str = 'doc'
+    run_id: str | None = None
+    prefix: str = ''  # ex.: 'it100_' para diferenciar iterações
+
+    out_dir: str = field(init=False)
+
+    def __post_init__(self):
+        if not self.run_id:
+            self.run_id = now_id()
+        self.out_dir = os.path.join(self.root_dir, self.run_id)
+        if self.enabled:
+            ensure_dir(self.out_dir)
+
+    def _path(self, stage: str, tag: str, ext: str) -> str:
+        stage = _safe_name(stage)
+        tag = _safe_name(tag)
+        fname = f"{self.prefix}{stage}_{tag}.{ext}"
+        return os.path.join(self.out_dir, fname)
+
+    def save_image(self, stage: str, img, tag: str = 'A') -> str | None:
+        if not self.enabled:
+            return None
+        arr = ensure_uint8(img)
+        path = self._path(stage, tag, 'png')
+        cv2.imwrite(path, arr)
+        return path
+
+    def save_overlay(self, stage: str, base_img, overlay_fn, tag: str = 'B') -> str | None:
+        """Salva uma imagem com overlay desenhado por `overlay_fn(img_bgr)`.
+
+        overlay_fn deve desenhar *in-place* e retornar a própria imagem.
+        """
+        if not self.enabled:
+            return None
+        img_bgr = ensure_bgr(base_img).copy()
+        try:
+            overlay_fn(img_bgr)
+        except Exception:
+            # Se algo falhar (ex.: nenhuma reta), salva apenas a base.
+            pass
+        return self.save_image(stage, img_bgr, tag=tag)
+
+    def save_text(self, stage: str, text: str, tag: str = 'txt') -> str | None:
+        if not self.enabled:
+            return None
+        path = self._path(stage, tag, 'txt')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
+        return path
+
+
+class _Timer:
+    def __init__(self, profiler, name: str):
+        self.profiler = profiler
+        self.name = name
+        self.t0 = 0
+
+    def __enter__(self):
+        self.t0 = perf_counter_ns()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        dt = perf_counter_ns() - self.t0
+        self.profiler.add_ns(self.name, dt)
+        return False
+
+
+@dataclass
+class Profiler:
+    """Coleta tempos (ns) por etapa, com baixo overhead."""
+
+    enabled: bool = True
+    samples_ns: dict = field(default_factory=dict)
+
+    def measure(self, name: str):
+        if not self.enabled:
+            return _Timer(_NoopProfiler(), name)
+        return _Timer(self, name)
+
+    def add_ns(self, name: str, ns: int) -> None:
+        if not self.enabled:
+            return
+        self.samples_ns.setdefault(name, []).append(int(ns))
+
+    def summary(self) -> dict:
+        """Retorna estatísticas em milissegundos (mean/std/p50/p90/p95, n)."""
+        def stats_ms(values_ns: list[int]) -> dict:
+            arr = np.asarray(values_ns, dtype=np.float64) / 1e6
+            if arr.size == 0:
+                return {"n": 0, "mean_ms": 0.0, "std_ms": 0.0, "p50_ms": 0.0, "p90_ms": 0.0, "p95_ms": 0.0}
+            return {
+                "n": int(arr.size),
+                "mean_ms": float(arr.mean()),
+                "std_ms": float(arr.std(ddof=1)) if arr.size > 1 else 0.0,
+                "p50_ms": float(np.percentile(arr, 50)),
+                "p90_ms": float(np.percentile(arr, 90)),
+                "p95_ms": float(np.percentile(arr, 95)),
+            }
+
+        out = {"steps": {}, "generated_at": datetime.now().isoformat(timespec='seconds')}
+        for name, vals in self.samples_ns.items():
+            out["steps"][name] = stats_ms(vals)
+
+        # opcional: total por frame se você registrar um step "total"
+        return out
+
+    def save_json(self, path: str) -> str:
+        ensure_dir(os.path.dirname(path) or '.')
+        data = self.summary()
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        return path
+
+
+class _NoopProfiler:
+    enabled = False
+
+    def add_ns(self, name: str, ns: int) -> None:
+        return
