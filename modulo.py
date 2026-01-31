@@ -3,6 +3,14 @@ import threading
 from extra.extra import run
 from helpers.funcoes import show_img
 
+DOC_ENABLED = False
+DOC_EVERY_N = 100
+
+BENCH_ENABLED = False
+BENCH_WARMUP = 10
+BENCH_N_FRAMES = 300
+
+
 class Modulo:
     def __init__(self, server) -> None:
         self.camera = server.camera
@@ -16,6 +24,7 @@ class Modulo:
         self.rotina()        
 
     def rotina(self):
+        iteracao = 1
         while True:
             self.camera_update_routine() # checa e faz updates se existirem
             res, image = self.get_camera_frame() # captura frame
@@ -24,12 +33,13 @@ class Modulo:
                 if key & 0xFF == ord('q'):
                     break
                 cv2.imshow("frame", image)
-                cv2.imwrite('ultimo_frame.png', image)
-                imagem_deteccao = run(image)
-                cv2.imshow("imagem_deteccao", imagem_deteccao)
-                print(30*'#')
+                # cv2.imwrite('ultimo_frame.png', image)
+                # imagem_deteccao = run(image)
+                # cv2.imshow("imagem_deteccao", imagem_deteccao)
+                # print(30*'#')
+                print(f"Iteração: {iteracao}")
+                iteracao += 1
                 # cv2.destroyAllWindows()
-
 
             else: # caso erro
                 print("nao foi possivel capturar o frame")
