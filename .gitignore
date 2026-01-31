@@ -3,4 +3,5 @@ __pycache__
 log
 ultima_config.json
 *.venv
+doc/
 #*.png
