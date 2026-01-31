@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from time import perf_counter_ns
 
-from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any, Dict
