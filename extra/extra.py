@@ -7,8 +7,8 @@ import cv2
 import re
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
-range_linha_ref_branca = [(8,14,114), (73, 204, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(42,39,41), (91, 255, 111), 'linha_ref_verde']
+range_linha_ref_branca = [(9,0,204), (93, 69, 255), 'linha_ref_branca']
+range_linha_ref_verde = [(60,255,39), (89, 255, 158), 'linha_ref_verde']
 
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_verde, range_linha_ref_branca]
