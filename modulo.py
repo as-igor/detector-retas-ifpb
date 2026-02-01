@@ -1,8 +1,9 @@
+import os
 import cv2
 import threading
 from extra.extra import run
 from helpers.funcoes import show_img
-from helpers.instrumentation import BenchmarkStats, DebugRecorder, Profiler, now_id
+from helpers.instrumentation import BenchmarkStats, DebugRecorder, Profiler, ensure_dir, now_id
 
 # ==============================
 # Modos de execução
@@ -105,8 +106,13 @@ class Modulo:
                         measured += 1
 
                 # Salvar resultados (nomeados por ângulo + timestamp)
-                out_time = f"doc/bench_{current_angle_label}_{bench_id}.json"
-                out_stats = f"doc/bench_stats_{current_angle_label}_{bench_id}.json"
+                # Salvar dentro da sessão: doc/<session_id>/bench/
+                bench_dir = os.path.join("doc", session_id, "bench")
+                ensure_dir(bench_dir)
+
+                out_time = os.path.join(bench_dir, f"time_bench_{current_angle_label}_{bench_id}.json")
+                out_stats = os.path.join(bench_dir, f"stats_bench_{current_angle_label}_{bench_id}.json")
+
                 profiler.save_json(out_time)
                 stats.save_json(out_stats)
 
