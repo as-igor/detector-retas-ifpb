@@ -5,8 +5,8 @@ from helpers.funcoes import *
 
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
-range_linha_ref_branca = [(0,0,118), (179, 59, 255), 'linha_ref_branca']
-range_linha_ref_verde = [(55,29,73), (101, 142, 188), 'linha_ref_verde']
+range_linha_ref_branca = [(8,14,114), (73, 204, 255), 'linha_ref_branca']
+range_linha_ref_verde = [(42,39,41), (91, 255, 111), 'linha_ref_verde']
 
 
 lista_ranges_linha_ref = [range_linha_ref_branca]
@@ -47,11 +47,8 @@ def algoritmo0(img):
         # Corrige lista para tamanho da imagem
         lista_pares_pontos_xy = corrige_lista_pares_pontos_tamanho_imagem(lista_pares_pontos_xy, retorna_shape_img(img.shape))
         
-        # A partir da reta mais abaixo (maior_y), detecta as que pertencem à mesma linha de ref
-        lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(lista_pares_pontos_xy)
-        
         # Ordena os pares de pontos para encontrar a reta mais acima (menor_y) para gerar máscara do objeto
-        lista_ordenada_pares_mesma_linha_ref = ordena_lista_pares_pontos(lista_pares_mesma_linha_ref, menor_y=True)
+        lista_ordenada_pares_mesma_linha_ref = ordena_lista_pares_pontos(lista_pares_pontos_xy, menor_y=True)
         
         # Armazena reta mais acima para esta cor
         par_pontos_menor_y = lista_ordenada_pares_mesma_linha_ref[0]

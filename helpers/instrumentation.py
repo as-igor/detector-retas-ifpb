@@ -1,13 +1,12 @@
-import json
-import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from time import perf_counter_ns
 from dataclasses import dataclass, field
 from typing import Any, Dict
 import json
+import os
+import json
 import time
-
 import cv2
 import numpy as np
 
@@ -87,17 +86,54 @@ class DebugRecorder:
         if self.enabled:
             ensure_dir(self.out_dir)
 
+    def _iter_subdir(self) -> str:
+        """
+        Deriva uma subpasta de iteração a partir do prefixo.
+        Ex.: prefix='it100_' -> subdir='it100'
+        Se prefix vazio, não cria subpasta.
+        """
+        if not self.prefix:
+            return ''
+        # Remove trailing '_' e sanitiza
+        sub = self.prefix.rstrip('_')
+        sub = _safe_name(sub)
+        return sub
+
     def _path(self, stage: str, tag: str, ext: str) -> str:
-        stage = _safe_name(stage)
+        """
+        Monta o caminho final do artefato.
+
+        Estrutura:
+          doc/<run_id>/<itX>/<stage>_<tag>.<ext>
+
+        Obs.: `stage` pode conter '/' se você quiser subpastas adicionais.
+        """
+        # Base: doc/<run_id>[/<itX>]
+        base_dir = self.out_dir
+        it_sub = self._iter_subdir()
+        if it_sub:
+            base_dir = os.path.join(base_dir, it_sub)
+
+        # Se o stage vier com subpastas (ex.: "it100/A_algo"), preserva a estrutura
+        # mas sanitiza cada parte.
+        parts = [p for p in str(stage).split('/') if p]
+        safe_parts = [_safe_name(p) for p in parts] if parts else [_safe_name(stage)]
+
         tag = _safe_name(tag)
-        fname = f"{self.prefix}{stage}_{tag}.{ext}"
-        return os.path.join(self.out_dir, fname)
+        # último elemento vira "nome do arquivo"
+        fname = f"{safe_parts[-1]}_{tag}.{ext}"
+
+        # se houver subpastas no stage, usa-as como diretórios
+        dir_path = os.path.join(base_dir, *safe_parts[:-1]) if len(safe_parts) > 1 else base_dir
+        full_path = os.path.join(dir_path, fname)
+        return full_path
 
     def save_image(self, stage: str, img, tag: str = 'A') -> str | None:
         if not self.enabled:
             return None
         arr = ensure_uint8(img)
         path = self._path(stage, tag, 'png')
+        ensure_dir(os.path.dirname(path))
         cv2.imwrite(path, arr)
         return path
 
@@ -120,6 +156,7 @@ class DebugRecorder:
         if not self.enabled:
             return None
         path = self._path(stage, tag, 'txt')
+        ensure_dir(os.path.dirname(path))
         with open(path, 'w', encoding='utf-8') as f:
             f.write(text)
         return path

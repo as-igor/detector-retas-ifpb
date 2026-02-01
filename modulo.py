@@ -31,78 +31,113 @@ class Modulo:
     def rotina(self):
         iteracao = 1
 
-        # Estado do benchmark
-        profiler = Profiler(enabled=BENCH_ENABLED)
-        warmup_left = BENCH_WARMUP
-        measured = 0  # conta frames efetivamente medidos (após warm-up)
+        # Um run_id para agrupar toda a sessão (pasta doc/<run_id>/...)
+        session_id = now_id()
 
-        # Estatísticas de robustez (sucesso/falhas por estágio)
-        stats = BenchmarkStats(meta={
-            "mode": "benchmark" if BENCH_ENABLED else "normal",
-            "warmup": BENCH_WARMUP,
-            "N": BENCH_N_FRAMES,
-        }) if BENCH_ENABLED else None
+        # Estado “experimental” (opcional, mas útil): ângulo atual para nomear arquivos
+        # Você pode editar manualmente antes de cada rodada, ou mudar via outra tecla depois.
+        current_angle_label = "0deg"
 
-        # Um run_id único por execução (pasta doc/<run_id>/ ou arquivos doc/*.json)
-        run_id = now_id()
-
-        # Opcional: evitar criar Profiler(enabled=False) a cada loop
         profiler_off = Profiler(enabled=False)
 
         while True:
-            self.camera_update_routine()  # checa e faz updates se existirem
-            res, image = self.get_camera_frame()  # captura frame
+            self.camera_update_routine()
+            res, image = self.get_camera_frame()
 
             if not res:
-                if not BENCH_ENABLED:
-                    print("nao foi possivel capturar o frame")
+                print("nao foi possivel capturar o frame")
                 continue
 
-            # =========================
-            # MODO BENCHMARK
-            # =========================
-            if BENCH_ENABLED:
-                # Warm-up (não registra tempos nem stats)
-                if warmup_left > 0:
-                    run(image, doc=False, profiler=profiler_off, stats=None, verbose=False)
-                    warmup_left -= 1
-                else:
-                    # Medição: tempo + stats (sem doc, sem prints)
-                    run(image, doc=False, profiler=profiler, stats=stats, verbose=False)
-                    measured += 1
+            # UI do modo normal (com doc)
+            key = cv2.waitKey(10) & 0xFF
 
-                    # Para automaticamente quando atingir N frames medidos
-                    if measured >= BENCH_N_FRAMES:
-                        break
+            # Sair
+            if key == ord('q'):
+                break
 
-                iteracao += 1
+            # (Opcional) Teclas para trocar label do ângulo rapidamente
+            # 0, 5, 1, 3, 4 -> 0/5/15/30/45
+            if key == ord('0'):
+                current_angle_label = "0deg"
+            elif key == ord('5'):
+                current_angle_label = "5deg"
+            elif key == ord('1'):
+                current_angle_label = "15deg"
+            elif key == ord('3'):
+                current_angle_label = "30deg"
+            elif key == ord('4'):
+                current_angle_label = "45deg"
+
+            # =========================
+            # TECLA 'b' -> RODA BENCHMARK
+            # =========================
+            if key == ord('b'):
+                # Salvar contexto de quando o benchmark foi disparado
+                bench_trigger_iter = iteracao
+                bench_id = now_id()
+
+                # Profiler e Stats para esta rodada
+                profiler = Profiler(enabled=True)
+                stats = BenchmarkStats(meta={
+                    "session_id": session_id,
+                    "bench_id": bench_id,
+                    "trigger_iteration": bench_trigger_iter,
+                    "angle_label": current_angle_label,
+                    "warmup": BENCH_WARMUP,
+                    "N": BENCH_N_FRAMES,
+                })
+
+                warmup_left = BENCH_WARMUP
+                measured = 0
+
+                # Rodar benchmark: sem doc, sem prints, sem imshow
+                while measured < BENCH_N_FRAMES:
+                    self.camera_update_routine()
+                    ok, frame = self.get_camera_frame()
+                    if not ok:
+                        continue
+
+                    if warmup_left > 0:
+                        run(frame, doc=False, profiler=profiler_off, stats=None, verbose=False)
+                        warmup_left -= 1
+                    else:
+                        run(frame, doc=False, profiler=profiler, stats=stats, verbose=False)
+                        measured += 1
+
+                # Salvar resultados (nomeados por ângulo + timestamp)
+                out_time = f"doc/bench_{current_angle_label}_{bench_id}.json"
+                out_stats = f"doc/bench_stats_{current_angle_label}_{bench_id}.json"
+                profiler.save_json(out_time)
+                stats.save_json(out_stats)
+
+                print(f"[BENCH] concluído ({current_angle_label}) | frames={BENCH_N_FRAMES} | iter={bench_trigger_iter}")
+                print(f"[BENCH] tempos: {out_time}")
+                print(f"[BENCH] stats:  {out_stats}")
+
+                # Após benchmark, volta automaticamente ao modo normal/DOC
+                # (continua o loop principal)
                 continue
 
             # =========================
             # MODO NORMAL / DOC
             # =========================
-            key = cv2.waitKey(10)
-            if key & 0xFF == ord('q'):
-                break
-
             cv2.imshow("frame", image)
             cv2.imwrite('ultimo_frame.png', image)
 
             # Documenta só em iterações específicas
             do_doc_now = DOC_ENABLED and (iteracao % DOC_EVERY_N == 0)
-
             if do_doc_now:
                 recorder = DebugRecorder(
                     enabled=True,
                     root_dir='doc',
-                    run_id=run_id,
-                    prefix=f"it{iteracao}_"
+                    run_id=session_id,          # agrupa tudo na mesma pasta
+                    prefix=f"it{iteracao}_"     # vira subpasta itXXX/
                 )
                 imagem_deteccao = run(
                     image,
                     doc=True,
                     recorder=recorder,
-                    profiler=profiler_off,   # doc NÃO é para benchmark
+                    profiler=profiler_off,
                     stats=None,
                     verbose=True
                 )
@@ -115,36 +150,13 @@ class Modulo:
                     verbose=True
                 )
 
-            # Protege contra retornos numéricos (códigos)
             if isinstance(imagem_deteccao, int):
                 print(f"Iteração {iteracao}: algoritmo retornou código {imagem_deteccao}")
             else:
                 cv2.imshow("imagem_deteccao", imagem_deteccao)
 
-            print(f"Iteração: {iteracao}")
+            print(f"Iteração: {iteracao} | angle={current_angle_label}")
             iteracao += 1
-
-        # =========================
-        # Finalização do benchmark
-        # =========================
-        if BENCH_ENABLED:
-            # Salva tempos por etapa
-            out_path_time = f"doc/bench_{run_id}.json"
-            profiler.save_json(out_path_time)
-
-            # Salva robustez (taxas de sucesso/falha)
-            out_path_stats = f"doc/bench_stats_{run_id}.json"
-            stats.save_json(out_path_stats)
-
-            # Resumo curto (uma vez só, não afeta benchmark)
-            resumo = stats.summary()
-            print("Benchmark finalizado.")
-            print(f"Frames medidos: {measured}")
-            print(f"Taxa de sucesso: {resumo['taxa_sucesso_%']:.2f}%")
-            print(f"Falha ref: {resumo['taxa_falha_ref_%']:.2f}% | Falha obj: {resumo['taxa_falha_obj_%']:.2f}%")
-            print(f"Tempos em: {out_path_time}")
-            print(f"Stats em:  {out_path_stats}")
-
 
     def camera_update_routine(self):
         if self.camera.check_update():

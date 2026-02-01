@@ -1,9 +1,10 @@
 from typing import Optional
-import cv2
-import numpy as np
 from helpers.funcoes import *
 from helpers.algoritmo0 import *
 from helpers.instrumentation import BenchmarkStats, DebugRecorder, Profiler
+from typing import Optional
+import cv2
+import re
 
 #range_linha_ref_cor = [(lim. inferior), (lim. superior), nome]
 range_linha_ref_branca = [(8,14,114), (73, 204, 255), 'linha_ref_branca']
@@ -12,18 +13,26 @@ range_linha_ref_verde = [(42,39,41), (91, 255, 111), 'linha_ref_verde']
 #min max nome
 lista_ranges_linha_ref = [range_linha_ref_verde, range_linha_ref_branca]
 
-def _hough_overlay_pairs(img_shape, nome, edge_img):
-    """Executa Hough (apenas para documentação) e retorna pares (x1,y1)-(x2,y2) já corrigidos."""
-    saida = aplica_transformada_hough(edge_img, retorna_qtd_matches(nome))
-    tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida)
-    if tratada is None:
-        return None
-    pares_xy = retorna_lista_pares_pontos_xy(tratada)
-    pares_xy = corrige_lista_pares_pontos_tamanho_imagem(pares_xy, retorna_shape_img(img_shape))
-    return pares_xy
+def _alpha_prefix(idx: int) -> str:
+    """
+    Retorna prefixo estilo Excel: 0->A_, 1->B_, ..., 25->Z_, 26->AA_, ...
+    """
+    idx += 1
+    s = ""
+    while idx > 0:
+        idx, rem = divmod(idx - 1, 26)
+        s = chr(ord('A') + rem) + s
+    return f"{s}_"
 
-def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, recorder: DebugRecorder | None = None,
-        profiler: Profiler | None = None, verbose: bool = True):
+def run(
+    img,
+    *,
+    stats: Optional[BenchmarkStats] = None,
+    doc: bool = False,
+    recorder: "DebugRecorder | None" = None,
+    profiler: "Profiler | None" = None,
+    verbose: bool = True
+):
     """Executa o pipeline de detecção.
 
     - doc: salva imagens por etapa em disco (para figuras/relatório)
@@ -38,6 +47,35 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
     if recorder is None:
         recorder = DebugRecorder(enabled=doc, root_dir='doc')
 
+    # Sequenciador alfabético global (para esta chamada/run)
+    doc_idx = 0
+
+    def _doc_stage(base: str) -> str:
+        """Gera stage com prefixo alfabético (A_, B_, C_, ...)."""
+        nonlocal doc_idx
+        prefix = _alpha_prefix(doc_idx)
+        doc_idx += 1
+        return f"{prefix}{base}"
+
+    def _save_img(base: str, image_mat, tag: str = "A") -> None:
+        """Salva imagem com ordem alfabética."""
+        if not doc:
+            return
+        recorder.save_image(_doc_stage(base), image_mat, tag=tag)
+
+    def _save_overlay(base: str, base_img, overlay_fn, tag: str = "B") -> None:
+        """Salva imagem com overlay (ordem alfabética)."""
+        if not doc:
+            return
+        # Usa o save_overlay do recorder, que garante BGR e tolera falhas
+        recorder.save_overlay(_doc_stage(base), base_img, overlay_fn=overlay_fn, tag=tag)
+
+    def _save_text(base: str, text: str, tag: str = "numerico") -> None:
+        """Salva texto com ordem alfabética (resultado numérico também prefixado)."""
+        if not doc:
+            return
+        recorder.save_text(_doc_stage(base), text, tag=tag)
+
     with profiler.measure('total/frame'):
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         pares_pontos_menor_y = []
@@ -48,39 +86,39 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
             # 1) Binarização
             with profiler.measure(f'ref/{nome}/1_mask'):
                 mask = retorna_mask_linha_referencia(hsv, low, high, nome)
-            if doc:
-                recorder.save_image(f'ref_{nome}_01_mask', mask, tag='A')
+            _save_img(f"ref_{nome}_01_mask", mask, tag="A")
 
             # 2) Filtro mediana
             with profiler.measure(f'ref/{nome}/2_mediana'):
                 filtrada = retorna_imagem_filtrada_mediana(mask, nome)
-            if doc:
-                recorder.save_image(f'ref_{nome}_02_mediana', filtrada, tag='A')
+            _save_img(f"ref_{nome}_02_mediana", filtrada, tag="A")
 
             # 3) Canny
             with profiler.measure(f'ref/{nome}/3_canny'):
                 borda = retorna_bordas(filtrada, nome)
-            if doc:
-                recorder.save_image(f'ref_{nome}_03_canny', borda, tag='A')
+            _save_img(f"ref_{nome}_03_canny", borda, tag="A")
 
             # 4) Transformada de Hough (pipeline principal)
             with profiler.measure(f'ref/{nome}/4_hough'):
                 saida_transformada = aplica_transformada_hough(borda, retorna_qtd_matches(nome))
                 saida_tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada)
 
+            # Documentação (após Hough): base + overlay (se houver)
+            _save_img(f"ref_{nome}_04_hough_base", borda, tag="A")
             if doc:
-                recorder.save_image(f'ref_{nome}_04_hough', borda, tag='A')
                 if saida_tratada is not None:
-                    pares_xy = retorna_lista_pares_pontos_xy(saida_tratada)
-                    pares_xy = corrige_lista_pares_pontos_tamanho_imagem(pares_xy, retorna_shape_img(img.shape))
-                    recorder.save_overlay(
-                        f'ref_{nome}_04_hough',
+                    pares_xy_doc = retorna_lista_pares_pontos_xy(saida_tratada)
+                    pares_xy_doc = corrige_lista_pares_pontos_tamanho_imagem(
+                        pares_xy_doc, retorna_shape_img(img.shape)
+                    )
+                    _save_overlay(
+                        f"ref_{nome}_04_hough_overlay",
                         borda,
-                        overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy),
-                        tag='B'
+                        overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy_doc),
+                        tag="B"
                     )
                 else:
-                    recorder.save_image(f'ref_{nome}_04_hough', borda, tag='B')
+                    _save_img(f"ref_{nome}_04_hough_overlay", borda, tag="B")
 
             # se nenhuma reta foi detectada para esta cor
             if saida_tratada is None:
@@ -92,7 +130,9 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
             pares_xy = retorna_lista_pares_pontos_xy(saida_tratada)
             pares_xy = corrige_lista_pares_pontos_tamanho_imagem(pares_xy, retorna_shape_img(img.shape))
             lista_ordenada = ordena_lista_pares_pontos(pares_xy, menor_y=True)
-            print(f"Retas detectadas para {nome}: {len(lista_ordenada)}")
+
+            if verbose:
+                print(f"Retas detectadas para {nome}: {len(lista_ordenada)}")
 
             # reta mais acima (menor_y) para a máscara do objeto
             par_pontos_menor_y = lista_ordenada[0]
@@ -106,32 +146,39 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
 
         # Se não achou retas de referência
         if len(pares_pontos_linhas_ref) <= 0:
-            if stats: stats.mark_ref_fail()
+            if stats:
+                stats.mark_ref_fail()
             return COD_NAO_ENCONTROU_RETAS_REF
 
         # ===== Objeto =====
         with profiler.measure('obj/5_preparacao'):
             img_obj = prepara_imagem_deteccao_objeto(img, pares_pontos_menor_y)
-        if doc:
-            recorder.save_image('obj_05_preparacao', img_obj, tag='A')
+        _save_img("obj_05_preparacao", img_obj, tag="A")
 
+        # Detecção do objeto (agora também documenta etapas internas)
         with profiler.measure('obj/6_deteccao_retas'):
-            retas_detectadas_obj = deteccao_retas_objeto(img_obj, profiler=profiler)
+            retas_detectadas_obj = deteccao_retas_objeto(
+                img_obj,
+                profiler=profiler,
+                doc=doc,
+                save_img=_save_img,
+                save_overlay=_save_overlay,
+            )
 
         if retas_detectadas_obj is None:
             if verbose:
                 print('Não foram encontradas retas para o objeto')
-            if doc:
-                recorder.save_image('obj_06_deteccao_retas', img_obj, tag='B')
-            if stats: stats.mark_obj_fail()
+            if stats:
+                stats.mark_obj_fail()
             return COD_NAO_ENCONTROU_RETAS_OBJ
 
+        # Overlay final das retas do objeto (resultado do passo 6)
         if doc:
-            recorder.save_overlay(
-                'obj_06_deteccao_retas',
+            _save_overlay(
+                "obj_06_retas_overlay_final",
                 img_obj,
                 overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, retas_detectadas_obj),
-                tag='B'
+                tag="B"
             )
 
         if verbose:
@@ -157,7 +204,8 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
         desenha_retas_detectadas_imagem(img, retas_detectadas_obj)
 
         if doc:
-            recorder.save_image('final_07_resultado', img, tag='A')
+            _save_img("final_07_resultado", img, tag="A")
+
             txt = []
             txt.append('Ângulos - linhas de referência:')
             txt.extend([str(a) for a in angulos_linhas_ref])
@@ -166,10 +214,13 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
             txt.extend([str(a) for a in angulos_obj])
             txt.append('')
             txt.append(f'Diferença absoluta máxima: {resultado}')
-            recorder.save_text('final_07_resultado', '\n'.join(txt), tag='numerico')
+
+            # Resultado numérico também entra na sequência alfabética
+            _save_text("final_07_resultado_numerico", '\n'.join(txt), tag="numerico")
 
         if stats:
             stats.mark_success()
+
         return img
 
 if __name__ == "__main__":

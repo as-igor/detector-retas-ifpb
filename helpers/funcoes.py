@@ -1,9 +1,9 @@
 import numpy as np
 import cv2
 from helpers.constantes import *
-from typing import Tuple, List
-
+from typing import Optional, Tuple, List
 from helpers.instrumentation import _NoopProfiler, _Timer, Profiler
+from typing import Callable, Optional
 
 def get_xy_coordinates(r_theta_pair: Tuple[float, float]) -> PontoXY:
     """
@@ -568,7 +568,14 @@ def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_
     img_obj = cv2.bitwise_and(img, img, mask=mascara_deteccao_objeto)
     return img_obj
 
-def deteccao_retas_objeto(img: cv2.typing.MatLike, profiler: "Profiler | None" = None):
+def deteccao_retas_objeto(
+    img: cv2.typing.MatLike,
+    profiler: "Profiler | None" = None,
+    *,
+    doc: bool = False,
+    save_img: Optional[Callable[[str, any, str], None]] = None,
+    save_overlay: Optional[Callable[[str, any, Callable, str], None]] = None,
+):
     """
     Detecta retas em um objeto na imagem fornecida.
 
@@ -588,36 +595,73 @@ def deteccao_retas_objeto(img: cv2.typing.MatLike, profiler: "Profiler | None" =
     - O processo de detecçao de retas é sensível aos parâmetros utilizados no filtro mediano, thresholding de Otsu e na Transformada de Hough. Ajustes nesses parâmetros podem ser necessários para obter resultados ótimos.
     """
 
+    # Helpers no-op (para manter compatibilidade quando doc=False)
+    def _noop_img(*args, **kwargs):  # noqa
+        return None
+
+    def _noop_overlay(*args, **kwargs):  # noqa
+        return None
+
+    if save_img is None:
+        save_img = _noop_img
+    if save_overlay is None:
+        save_overlay = _noop_overlay
+
     # Helper: retorna um context manager de medição ou um no-op
     def _m(step: str):
         return profiler.measure(step) if profiler is not None else _Timer(_NoopProfiler(), step)
 
-    # Imagem gray para trabalhar com imagem em um canal
+    # 6.1) Imagem gray para trabalhar com imagem em um canal
     with _m("objeto.cvtColor_bgr2gray"):
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    if doc:
+        save_img("obj_06_01_gray", gray, "A")
 
-    # Filtro mediana na imagem
+    # 6.2) Filtro mediana na imagem
     with _m("objeto.median_blur"):
         filtrada = cv2.medianBlur(gray, 9)
+    if doc:
+        save_img("obj_06_02_mediana", filtrada, "A")
 
-    # Otsu's thresholding depois de filtro
+    # 6.3) Otsu's thresholding depois de filtro
     with _m("objeto.otsu_threshold"):
         _, th = cv2.threshold(filtrada, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    if doc:
+        save_img("obj_06_03_otsu", th, "A")
 
-    #Deteccao de bordas
+    # 6.4)Deteccao de bordas
     with _m("objeto.canny_bordas"):
         bordas_obj = retorna_bordas(th, 'obj')
+    if doc:
+        save_img("obj_06_04_canny", bordas_obj, "A")
 
-    # Transformada de Hough para deteccao de retas
+    # 6.5) Transformada de Hough para deteccao de retas
     with _m("objeto.hough_transform"):
         saida_transformada = aplica_transformada_hough(bordas_obj, retorna_qtd_matches('obj'))
         saida_tratada = converte_saida_transformada_hough_para_lista_pares_rho_theta(saida_transformada)
+
+    # Documentação do Hough (base + overlay)
+    if doc:
+        save_img("obj_06_05_hough_base", bordas_obj, "A")
+        if saida_tratada is not None:
+            pares_xy_doc = retorna_lista_pares_pontos_xy(saida_tratada)
+            pares_xy_doc = corrige_lista_pares_pontos_tamanho_imagem(
+                pares_xy_doc, retorna_shape_img(img.shape)
+            )
+            save_overlay(
+                "obj_06_05_hough_overlay",
+                bordas_obj,
+                overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy_doc),
+                tag="B",
+            )
+        else:
+            save_img("obj_06_05_hough_overlay", bordas_obj, "B")
 
     # Checa se foi detectada alguma reta
     if saida_tratada is None:
         return None
 
-    # Converte para xy
+    # 6.6) Converte para xy + corrige tamanho
     with _m("objeto.posprocess_xy"):
         lista_pares_pontos_xy = retorna_lista_pares_pontos_xy(saida_tratada)
 
@@ -628,4 +672,3 @@ def deteccao_retas_objeto(img: cv2.typing.MatLike, profiler: "Profiler | None" =
         )
 
     return lista_pares_pontos_xy
-
