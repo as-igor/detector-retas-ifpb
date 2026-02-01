@@ -3,6 +3,8 @@ import cv2
 from helpers.constantes import *
 from typing import Tuple, List
 
+from helpers.instrumentation import _NoopProfiler, _Timer, Profiler
+
 def get_xy_coordinates(r_theta_pair: Tuple[float, float]) -> PontoXY:
     """
     Calcula as coordenadas XY a partir de um par de valores (r, theta).
@@ -533,7 +535,7 @@ def desenha_retas_detectadas_imagem(img : cv2.typing.MatLike, pares_pontos_retas
     """
     for par in pares_pontos_retas:
         p1, p2 = par
-        cv2.line(img, p1, p2, (255, 0, 0), 1, cv2.LINE_AA)
+        cv2.line(img, p1, p2, (255, 255, 0), 3, cv2.LINE_AA)
 
 def retorna_qtd_matches(nome : str):
     """
