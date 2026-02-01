@@ -77,6 +77,9 @@ def run(
         recorder.save_text(_doc_stage(base), text, tag=tag)
 
     with profiler.measure('total/frame'):
+
+        # 0) Frame original
+        _save_img("frame_original", img, tag="A")
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
         pares_pontos_menor_y = []
         pares_pontos_linhas_ref = []
