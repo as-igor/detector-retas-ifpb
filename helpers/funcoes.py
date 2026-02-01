@@ -501,25 +501,6 @@ def comparar_y_coordenada_xy(c1: PontoXY, c2: PontoXY):
     """
     return abs(c1[1] - c2[1]) <= MAIOR_DISTANCIA_Y_ENTRE_RETAS
 
-def filtrar_retas_mesma_linha_ref(lista_pares_xy : List[RetaPontos]) -> List[RetaPontos]:
-    """
-    Filtra e retorna apenas os pares de pontos que estão na mesma linha de referência.
-
-    Parâmetros:
-    - lista_pares_xy (List[RetaPontos]): Lista de pares de pontos representando retas.
-
-    Retorna:
-    - List[RetaPontos]: Lista filtrada de pares de pontos.
-    """
-    par_pontos_maior_y = encontrar_par_pontos_maior_y(lista_pares_xy)
-    pm1, pm2 = par_pontos_maior_y
-    filtrada = []
-    for par in lista_pares_xy:
-        p1, p2 = par
-        if comparar_y_coordenada_xy(pm1, p1) and comparar_y_coordenada_xy(pm2, p2):
-            filtrada.append(par)
-    return filtrada
-
 def desenha_retas_detectadas_imagem(img : cv2.typing.MatLike, pares_pontos_retas : List[RetaPontos]):
     """
     Desenha retas detectadas em uma imagem.
@@ -578,6 +559,8 @@ def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_
     """
     # Aqui 'reta' quer dizer pares de pontos (x1, y1), (x2, y2)
     reta_mais_acima_imagem = encontrar_par_pontos_menor_y(pares_pontos_menor_y)
+    cv2.line(img, reta_mais_acima_imagem[0], reta_mais_acima_imagem[1], (0, 0, 255), 3, cv2.LINE_AA)
+    cv2.imshow("Reta mais acima", img)
     coef_angular, coef_linear = dados_reta(reta_mais_acima_imagem[0], reta_mais_acima_imagem[1])
     
     # Obtém a máscara para deixar apenas o objeto na imagem

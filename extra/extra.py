@@ -91,8 +91,8 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
             # Pós-processamento das retas detectadas (ref)
             pares_xy = retorna_lista_pares_pontos_xy(saida_tratada)
             pares_xy = corrige_lista_pares_pontos_tamanho_imagem(pares_xy, retorna_shape_img(img.shape))
-            lista_pares_mesma_linha_ref = filtrar_retas_mesma_linha_ref(pares_xy)
-            lista_ordenada = ordena_lista_pares_pontos(lista_pares_mesma_linha_ref, menor_y=True)
+            lista_ordenada = ordena_lista_pares_pontos(pares_xy, menor_y=True)
+            print(f"Retas detectadas para {nome}: {len(lista_ordenada)}")
 
             # reta mais acima (menor_y) para a máscara do objeto
             par_pontos_menor_y = lista_ordenada[0]
@@ -122,13 +122,11 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
             if verbose:
                 print('Não foram encontradas retas para o objeto')
             if doc:
-                recorder.save_image('obj_06_deteccao_retas', img_obj, tag='A')
                 recorder.save_image('obj_06_deteccao_retas', img_obj, tag='B')
             if stats: stats.mark_obj_fail()
             return COD_NAO_ENCONTROU_RETAS_OBJ
 
         if doc:
-            recorder.save_image('obj_06_deteccao_retas', img_obj, tag='A')
             recorder.save_overlay(
                 'obj_06_deteccao_retas',
                 img_obj,
