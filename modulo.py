@@ -9,7 +9,7 @@ from helpers.instrumentation import BenchmarkStats, DebugRecorder, Profiler, now
 # ==============================
 # DOC: salva imagens de documentação (por etapa) para uma iteração pontual
 DOC_ENABLED = True
-DOC_EVERY_N = 100           # documenta a cada N iterações (quando DOC_ENABLED=True)
+DOC_EVERY_N = 50           # documenta a cada N iterações (quando DOC_ENABLED=True)
 
 # BENCH: mede desempenho por N frames (sem salvar imagens, sem prints por frame)
 BENCH_ENABLED = False
