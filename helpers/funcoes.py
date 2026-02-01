@@ -559,8 +559,6 @@ def prepara_imagem_deteccao_objeto(img : cv2.typing.MatLike, pares_pontos_menor_
     """
     # Aqui 'reta' quer dizer pares de pontos (x1, y1), (x2, y2)
     reta_mais_acima_imagem = encontrar_par_pontos_menor_y(pares_pontos_menor_y)
-    cv2.line(img, reta_mais_acima_imagem[0], reta_mais_acima_imagem[1], (0, 0, 255), 3, cv2.LINE_AA)
-    cv2.imshow("Reta mais acima", img)
     coef_angular, coef_linear = dados_reta(reta_mais_acima_imagem[0], reta_mais_acima_imagem[1])
     
     # Obtém a máscara para deixar apenas o objeto na imagem
