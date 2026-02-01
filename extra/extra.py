@@ -50,51 +50,18 @@ def run(img, *, stats: Optional[BenchmarkStats] = None,doc: bool = False, record
                 mask = retorna_mask_linha_referencia(hsv, low, high, nome)
             if doc:
                 recorder.save_image(f'ref_{nome}_01_mask', mask, tag='A')
-                # Hough sobre bordas do mask (apenas documentação)
-                borda_mask = retorna_bordas(mask, nome)
-                pares_xy = _hough_overlay_pairs(img.shape, nome, borda_mask)
-                if pares_xy is not None:
-                    recorder.save_overlay(
-                        f'ref_{nome}_01_mask',
-                        mask,
-                        overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy),
-                        tag='B'
-                    )
-                else:
-                    recorder.save_image(f'ref_{nome}_01_mask', mask, tag='B')
 
             # 2) Filtro mediana
             with profiler.measure(f'ref/{nome}/2_mediana'):
                 filtrada = retorna_imagem_filtrada_mediana(mask, nome)
             if doc:
                 recorder.save_image(f'ref_{nome}_02_mediana', filtrada, tag='A')
-                borda_med = retorna_bordas(filtrada, nome)
-                pares_xy = _hough_overlay_pairs(img.shape, nome, borda_med)
-                if pares_xy is not None:
-                    recorder.save_overlay(
-                        f'ref_{nome}_02_mediana',
-                        filtrada,
-                        overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy),
-                        tag='B'
-                    )
-                else:
-                    recorder.save_image(f'ref_{nome}_02_mediana', filtrada, tag='B')
 
             # 3) Canny
             with profiler.measure(f'ref/{nome}/3_canny'):
                 borda = retorna_bordas(filtrada, nome)
             if doc:
                 recorder.save_image(f'ref_{nome}_03_canny', borda, tag='A')
-                pares_xy = _hough_overlay_pairs(img.shape, nome, borda)
-                if pares_xy is not None:
-                    recorder.save_overlay(
-                        f'ref_{nome}_03_canny',
-                        borda,
-                        overlay_fn=lambda im: desenha_retas_detectadas_imagem(im, pares_xy),
-                        tag='B'
-                    )
-                else:
-                    recorder.save_image(f'ref_{nome}_03_canny', borda, tag='B')
 
             # 4) Transformada de Hough (pipeline principal)
             with profiler.measure(f'ref/{nome}/4_hough'):
