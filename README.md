@@ -93,9 +93,14 @@ Quando a execução é cancelada, o programa finaliza com `exit(0)`.
 
 ## Como executar?
 
-1. Conectar o seu hardware de vídeo
-2. Executar o script `cria_arquivo.py` que está na pasta *helpers*
-3. Verificar se o *path* no arquivo *params/paths.py* está correto
-4. `python3 main.py`
+1. Criar ambiente virtual
+2. Instalar requirements (ver arquivo requirements.txt)
+3. Conectar o seu hardware de vídeo
+4. Executar o script `cria_arquivo.py` que está na pasta *helpers*
+5. Verificar se o *path* no arquivo *params/paths.py* está correto
+6. Lembrar de verificar arquivo de última configuração para não utilizar um arquivo cujas configurações não sejam compatíveis com a câmera em uso.
+6.1. Deletar o arquivo de última configuração, se existir, pode ser uma boa opção.
+6.2. Qualquer dúvida verificar método `checa_arquivo_ultima_config()` e onde ele é chamado.
+7. Executar `python3 main.py`
 
 O servidor será iniciado e você poderá acessar a interface web em `http://localhost:5000`.
